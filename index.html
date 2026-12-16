@@ -1,2128 +1,1150 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="description" content="Poznaj MindRoom AI na Androida. Wypróbuj trzy scenariusze rozmowy zespołu i oszacuj zapotrzebowanie na pamięć dla modeli GGUF." />
-  <meta property="og:title" content="MindRoom AI — Twój własny zespół sztucznej inteligencji" />
-  <meta property="og:description" content="Poznaj MindRoom AI na Androida. Wypróbuj trzy scenariusze rozmowy zespołu i oszacuj zapotrzebowanie na pamięć dla modeli GGUF." />
-  <meta property="og:type" content="website" />
-  <title>MindRoom AI — Twój własny zespół sztucznej inteligencji</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindRoom AI — Jeden pokój. Wiele umysłów. Nieskończone możliwości.</title>
+  <!-- Czcionki Inter oraz JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgDeep: '#090D16',
+            cardDark: '#111827',
+            cardElevated: '#161F33',
+            accentIndigo: '#6366F1',
+            accentEmerald: '#10B981',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg-base: #070913;
-      --bg-surface: #0e1326;
-      --bg-card: #131a33;
-      --bg-card-hover: #182140;
-      --bg-input: #0a0e1d;
-      --border: rgba(139, 156, 219, 0.16);
-      --border-strong: rgba(139, 156, 219, 0.32);
-      --text-primary: #f1f5ff;
-      --text-secondary: #9aa7cc;
-      --text-muted: #67749c;
-      --accent-primary: #6366f1;
-      --accent-primary-glow: rgba(99, 102, 241, 0.35);
-      --accent-secondary: #8b5cf6;
-      --accent-cyan: #22d3ee;
-      --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
-      --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.6;
-    }
-
     body {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.12), transparent 40%),
-        var(--bg-base);
-      min-height: 100vh;
+      background-color: #090D16;
+      color: #F3F4F6;
       overflow-x: hidden;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
+    /* Subtelna siatka w tle Hero */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
-
-    button, select, input, textarea {
-      font-family: inherit;
-      color: inherit;
+    /* Niestandardowy pasek przewijania */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .container {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 20px;
+    ::-webkit-scrollbar-track {
+      background: #090D16;
     }
-
-    /* Navbar */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(7, 9, 19, 0.86);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 9999px;
     }
-
-    .navbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 68px;
-      gap: 12px;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6366F1;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 24px var(--accent-primary-glow);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand-title span {
-      color: var(--accent-cyan);
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-    }
-
-    .nav-links {
-      display: none;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    .nav-links a:hover {
-      color: var(--text-primary);
-    }
-
-    @media (min-width: 900px) {
-      .nav-links {
-        display: flex;
-      }
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-      min-height: 42px;
-      user-select: none;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-      color: #fff;
-      box-shadow: 0 8px 24px var(--accent-primary-glow);
-    }
-
-    .btn-primary:hover {
-      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.55);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: var(--accent-primary);
-    }
-
-    .btn-sm {
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      min-height: 36px;
-    }
-
-    /* Hero */
-    .hero {
-      padding: 56px 0 48px;
-      text-align: center;
-    }
-
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      color: #c7d2fe;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 22px;
-    }
-
-    .hero-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 10px var(--accent-emerald);
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.4rem);
-      font-weight: 800;
-      line-height: 1.14;
-      letter-spacing: -0.03em;
-      max-width: 860px;
-      margin: 0 auto 20px;
-    }
-
-    .hero h1 .grad {
-      background: linear-gradient(90deg, #818cf8, #22d3ee, #34d399);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-desc {
-      font-size: clamp(1rem, 2.2vw, 1.18rem);
-      color: var(--text-secondary);
-      max-width: 740px;
-      margin: 0 auto 30px;
-    }
-
-    .hero-desc code {
-      font-family: var(--font-mono);
-      color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.1);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.92em;
-    }
-
-    .hero-desc .hl {
-      color: var(--accent-emerald);
-      font-weight: 600;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 44px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    @media (min-width: 768px) {
-      .stats-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 14px;
-      text-align: center;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-strong);
-    }
-
-    .stat-val {
-      font-family: var(--font-mono);
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--accent-amber);
-      margin-bottom: 6px;
-    }
-
-    .stat-val.cyan { color: var(--accent-cyan); }
-    .stat-val.emerald { color: var(--accent-emerald); }
-    .stat-val.indigo { color: #a5b4fc; }
-
-    .stat-label {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 2px;
-    }
-
-    .stat-sub {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    /* Section Headings */
-    section {
-      padding: 56px 0;
-    }
-
-    .sec-head {
-      text-align: center;
-      max-width: 720px;
-      margin: 0 auto 36px;
-    }
-
-    .sec-tag {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-cyan);
-      margin-bottom: 8px;
-    }
-
-    .sec-head h2 {
-      font-size: clamp(1.55rem, 3.5vw, 2.25rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-
-    .sec-head p {
-      color: var(--text-secondary);
-      font-size: 0.98rem;
-    }
-
-    /* RoundTable Simulator */
-    .sim-wrapper {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .sim-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 20px;
-      background: rgba(19, 26, 51, 0.9);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sim-scenarios {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .scenario-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .scenario-btn.active {
-      background: rgba(99, 102, 241, 0.2);
-      border-color: var(--accent-primary);
-      color: #fff;
-    }
-
-    .sim-controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .toggle-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .toggle-chip.active {
-      border-color: var(--accent-amber);
-      color: var(--accent-amber);
-      background: rgba(245, 158, 11, 0.1);
-    }
-
-    /* Agents Bar */
-    .agents-strip {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      padding: 14px 20px;
-      background: rgba(10, 14, 29, 0.65);
-      border-bottom: 1px solid var(--border);
-    }
-
-    @media (min-width: 768px) {
-      .agents-strip {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .agent-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .agent-pill-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .agent-name {
-      font-weight: 700;
-      font-size: 0.88rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .agent-badge {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-secondary);
-    }
-
-    .agent-role {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .agent-secret {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px dashed rgba(245, 158, 11, 0.4);
-      font-size: 0.76rem;
-      color: #fde68a;
-      display: none;
-    }
-
-    .agent-secret.visible {
-      display: block;
-    }
-
-    /* Mobile Pane Switcher */
-    .mobile-pane-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-input);
-    }
-
-    @media (min-width: 900px) {
-      .mobile-pane-tabs {
-        display: none;
-      }
-    }
-
-    .pane-tab {
-      flex: 1;
-      padding: 12px;
+    /* Styl suwaka temperatury sporu */
+    input[type=range] {
+      -webkit-appearance: none;
       background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      cursor: pointer;
     }
-
-    .pane-tab.active {
-      color: var(--accent-cyan);
-      border-bottom-color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.06);
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10B981 0%, #6366F1 50%, #EF4444 100%);
     }
-
-    /* Dual-Pane Body */
-    .sim-body {
-      display: grid;
-      grid-template-columns: 1fr;
-      min-height: 410px;
-    }
-
-    @media (min-width: 900px) {
-      .sim-body {
-        grid-template-columns: 1.45fr 1fr;
-      }
-    }
-
-    .chat-pane {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-    }
-
-    .board-pane {
-      display: none;
-      flex-direction: column;
-      background: rgba(10, 14, 29, 0.5);
-    }
-
-    @media (min-width: 900px) {
-      .board-pane {
-        display: flex;
-      }
-    }
-
-    .sim-body.show-board .chat-pane {
-      display: none;
-    }
-
-    .sim-body.show-board .board-pane {
-      display: flex;
-    }
-
-    @media (min-width: 900px) {
-      .sim-body.show-board .chat-pane {
-        display: flex;
-      }
-    }
-
-    .chat-messages {
-      flex: 1;
-      padding: 18px 20px;
-      max-height: 420px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .msg {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      animation: fadeSlide 0.25s ease;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg.whisper {
-      background: rgba(139, 92, 246, 0.12);
-      border-color: rgba(139, 92, 246, 0.45);
-    }
-
-    .msg.twist {
-      background: rgba(244, 63, 94, 0.12);
-      border-color: rgba(244, 63, 94, 0.45);
-    }
-
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-      font-size: 0.78rem;
-    }
-
-    .msg-author {
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .msg-turn {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .msg-text {
-      font-size: 0.9rem;
-      color: var(--text-primary);
-      line-height: 1.5;
-    }
-
-    /* Board Pane */
-    .board-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .board-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--accent-emerald);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .board-gen {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .board-content {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-      max-height: 420px;
-    }
-
-    .artifact-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent-emerald);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.83rem;
-    }
-
-    .artifact-label {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--accent-cyan);
-      margin-bottom: 3px;
-    }
-
-    /* Simulator Bottom Controls */
-    .sim-footer {
-      padding: 16px 20px;
-      background: rgba(19, 26, 51, 0.92);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 900px) {
-      .sim-footer {
-        grid-template-columns: 1.4fr 1fr;
-        align-items: center;
-      }
-    }
-
-    .whisper-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .whisper-select, .whisper-input {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.85rem;
-      min-height: 40px;
-    }
-
-    .whisper-select {
-      min-width: 135px;
-    }
-
-    .whisper-input {
-      flex: 1;
-      min-width: 160px;
-    }
-
-    .whisper-input:focus, .whisper-select:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-    }
-
-    .action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .temp-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background: var(--bg-input);
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .temp-control input[type="range"] {
-      width: 82px;
-      accent-color: var(--accent-rose);
-    }
-
-    /* Grids (Modes & Memory) */
-    .modes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .mode-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .mode-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent-primary);
-    }
-
-    .mode-num {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--accent-cyan);
-      margin-bottom: 6px;
-    }
-
-    .mode-card h3 {
-      font-size: 1rem;
-      margin-bottom: 6px;
-    }
-
-    .mode-card p {
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-    }
-
-    .memory-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 768px) {
-      .memory-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .mem-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
-
-    .mem-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.4);
-      display: grid;
-      place-items: center;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      color: #a5b4fc;
-      flex-shrink: 0;
-    }
-
-    .mem-card h3 {
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .mem-card p {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    /* GGUF Calculator */
-    .calc-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .calc-controls {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-
-    @media (min-width: 768px) {
-      .calc-controls {
-        grid-template-columns: 1fr 1.3fr;
-      }
-    }
-
-    .calc-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .ram-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .ram-btn {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .ram-btn.active {
-      background: rgba(34, 211, 238, 0.16);
-      border-color: var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    .calc-result {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-    }
-
-    .ram-bar-wrap {
-      height: 14px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      margin: 12px 0;
-      border: 1px solid var(--border);
-    }
-
-    .ram-seg-os { background: #475569; transition: width 0.3s ease; }
-    .ram-seg-model { background: var(--accent-primary); transition: width 0.3s ease; }
-    .ram-seg-kv { background: var(--accent-cyan); transition: width 0.3s ease; }
-
-    .ram-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
-
-    .legend-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
       border-radius: 50%;
-      margin-right: 5px;
-    }
-
-    .calc-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .metric-val {
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-
-    .metric-lbl {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    /* Architecture & Roadmap */
-    .arch-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    @media (min-width: 850px) {
-      .arch-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 22px;
-    }
-
-    .panel-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stack-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .stack-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.85rem;
-      gap: 10px;
-    }
-
-    .stack-row code {
-      font-family: var(--font-mono);
-      color: var(--accent-cyan);
-      font-size: 0.78rem;
-    }
-
-    /* Pricing & JSON */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    @media (min-width: 850px) {
-      .pricing-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .price-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .price-card.featured {
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 32px rgba(99, 102, 241, 0.2);
-    }
-
-    .price-val {
-      font-size: 1.85rem;
-      font-weight: 800;
-      margin: 10px 0 14px;
-    }
-
-    .price-val span {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .price-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-    }
-
-    .price-list li::before {
-      content: "✓ ";
-      color: var(--accent-emerald);
-      font-weight: 700;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0;
-      margin-top: 40px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-    }
-
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 10px;
-    }
-
-    .footer-links button {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
+      background: #F9FAFB;
+      border: 2px solid #6366F1;
+      margin-top: -6px;
       cursor: pointer;
-      text-decoration: underline;
-      font-size: 0.84rem;
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.7);
     }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 5, 12, 0.82);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-
-    .modal-backdrop.open {
-      display: flex;
+    .msg-animate {
+      animation: fadeInSlide 0.35s ease-out forwards;
     }
-
-    .modal-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      max-width: 600px;
-      width: 100%;
-      padding: 24px;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-
-    .modal-card h3 {
-      margin-bottom: 12px;
-      font-size: 1.2rem;
-    }
-
-    .modal-card p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: var(--accent-emerald);
-      color: #042f2e;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 10px 16px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 120;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  html{color-scheme:dark;scroll-padding-top:72px}
-:focus-visible,.whisper-input:focus,.whisper-select:focus{outline:2px solid #67e8f9;outline-offset:2px}
-button:disabled{opacity:.55;cursor:default}
-#menu{display:none}
-.nav-links{gap:17px}
-.navbar-inner,.agent-pill-head,.board-header,.msg-meta{flex-wrap:wrap}
-.sim-body>*,.sim-footer>*,.agents-strip>*,.calc-controls>*,.calc-metrics>*,.stack-row>*{min-width:0}
-.msg,.artifact-item{overflow-wrap:anywhere;flex-shrink:0}
-.msg-text{white-space:pre-line}
-.sim-body{min-height:0}
-.chat-messages,.board-content{max-height:min(48vh,400px)}
-.whisper-select,#gguf,.whisper-input{max-width:100%;min-width:0}
-#ctx,#gguf,#manual{width:100%}
-#gguf::file-selector-button{background:#242d53;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}
-#manual{min-height:140px;background:#141a31;color:white}
-#download{margin-top:8px}
-.ram-pills{grid-template-columns:repeat(3,1fr)}
-#fileStatus,.sim-status{font-size:.85rem;color:#97e6ff;overflow-wrap:anywhere}
-.sim-status{padding:10px 20px;background:#111831;border-top:1px solid var(--border)}
-.stack-row code{white-space:normal;overflow-wrap:anywhere}
-.stack-row{gap:12px}
-.toast{width:max-content;max-width:92vw;pointer-events:none}
-@media(max-width:1099px){
-#menu{display:flex;order:3}
-.nav-links{display:none}
-.nav-links.expanded{display:grid;position:absolute;top:100%;left:0;right:0;gap:0;background:#10152b;box-shadow:0 12px 30px #0006;max-height:70vh;overflow:auto}
-.nav-links a{padding:12px 24px;border-top:1px solid var(--border)}
-.navbar-inner>.btn-primary{margin-left:auto;margin-right:10px}
-}
-@media(max-width:640px){
-.navbar-inner>.btn-primary{display:none}
-.container{padding-inline:14px}
-.hero{padding-block:36px}
-.hero h1{font-size:clamp(1.7rem,8vw,2.4rem);text-wrap:balance}
-.hero-desc{font-size:1rem}
-.sim-topbar,.agents-strip,.sim-footer,.chat-messages,.board-content,.calc-box,.calc-result,.board-header{padding:12px}
-.sim-controls-top,.sim-scenarios,.action-bar,.whisper-box{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.scenario-btn{flex:1 1 100%;min-height:42px}
-.whisper-select,.temp-control{width:100%;justify-content:center}
-.whisper-input{width:40%;font-size:16px}
-.action-bar button,.sim-controls-top button{flex:1;padding-inline:8px;min-height:44px}
-.stack-row{display:grid;gap:4px}
-.calc-metrics{grid-template-columns:1fr 1fr}
-.metric-val{font-size:1rem}
-.stats-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.stat-card{padding:14px 6px}
-.stat-val{font-size:1.15rem}
-.sim-status{padding:10px 12px}
-.btn,.pane-tab{white-space:normal;text-align:center}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-</style>
+  </style>
 </head>
-<body>
+<body class="font-sans antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- NAVBAR -->
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="#" class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/>
-            <path d="M3 19v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/>
-            <path d="M16 14h1a4 4 0 0 1 4 4v1"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">MindRoom <span>AI</span></div>
-          <div class="brand-sub">TeamAI Engine v0.1.2</div>
-        </div>
-      </a>
-
-      <button class="btn btn-outline btn-sm" id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button><nav id="nav" class="nav-links" aria-label="Główna nawigacja">
-        <a href="#symulator">Okrągły Stół</a>
-        <a href="#tryby">10 trybów</a>
-        <a href="#pamiec">4 warstwy pamięci</a>
-        <a href="#kalkulator">Kalkulator GGUF</a>
-        <a href="#architektura">Architektura</a>
-      <a href="#cennik">Wersje</a></nav>
-
-      <a href="#symulator" class="btn btn-primary btn-sm">Otwórz demo</a>
-    </div>
-  </header>
-
-  <!-- HERO -->
-  <main>
-    <section class="hero">
-      <div class="container">
-        <div class="hero-pill">
-          <span class="hero-dot"></span>
-          <span>Android • Projekt Żubr Studio</span>
-        </div>
-
-        <h1>Twój własny <span class="grad">zespół AI</span><br>na Androidzie</h1>
-
-        <p class="hero-desc">Autor proponuje rozwiązanie, Recenzent szuka luk. W aplikacji TeamAI oba modele pracują lokalnie na Twoim urządzeniu. Zobacz, jak mogłaby wyglądać współpraca większego zespołu w MindRoom AI.</p>
-
-        <div class="hero-actions">
-          <a href="#symulator" class="btn btn-primary">Wypróbuj symulator ↓</a>
-          <a href="#kalkulator" class="btn btn-outline">Sprawdź wymagania GGUF</a>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-val">2 role</div>
-            <div class="stat-label">Wspólna rozmowa</div>
-            <div class="stat-sub">Autor i Recenzent</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val cyan">3 rundy</div>
-            <div class="stat-label">Sześć wypowiedzi</div>
-            <div class="stat-sub">Od pomysłu do korekty</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val emerald">Offline</div>
-            <div class="stat-label">Lokalne modele</div>
-            <div class="stat-sub">Jeden lub dwa pliki GGUF</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val indigo">ARM64</div>
-            <div class="stat-label">Android 8 lub nowszy</div>
-            <div class="stat-sub">Wymagania prototypu</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE SIMULATOR -->
-    <section id="symulator">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Interaktywna demonstracja</span>
-          <h2>Okrągły Stół AI</h2>
-          <p>Wybierz scenariusz i przechodź przez kolejne tury. Demo korzysta z gotowych kwestii. Szept pojawi się w rozmowie i na tablicy, więc pomiń dane prywatne.</p>
-        </div>
-
-        <div class="sim-wrapper">
-          <!-- Top Bar -->
-          <div class="sim-topbar">
-            <div class="sim-scenarios" id="scenarioList">
-              <button type="button" class="scenario-btn active" data-scenario="negocjacje">💼 Negocjacje biznesowe</button>
-              <button type="button" class="scenario-btn" data-scenario="pisarskie">✍️ Studio pisarskie „PAMIĘĆ”</button>
-              <button type="button" class="scenario-btn" data-scenario="debata">⚡ Debata technologiczna</button>
-            </div>
-
-            <div class="sim-controls-top">
-              <button type="button" class="toggle-chip" id="toggleSecretsBtn">👁️ Pokaż ukryte cele</button>
-              <button type="button" class="btn btn-outline btn-sm" id="resetSimBtn">↺ Resetuj</button>
-            </div>
-          </div>
-
-          <!-- Active Agents Strip -->
-          <div class="agents-strip" id="agentsStrip"></div>
-
-          <!-- Mobile Pane Switcher -->
-          <div class="mobile-pane-tabs">
-            <button type="button" class="pane-tab active" id="tabChatBtn">💬 Rozmowa zespołu</button>
-            <button type="button" class="pane-tab" id="tabBoardBtn">📌 Tablica ustaleń</button>
-          </div>
-
-          <!-- Dual-Pane Body -->
-          <div class="sim-body" id="simBody">
-            <!-- Left: Conversation -->
-            <div class="chat-pane">
-              <div class="chat-messages" id="chatMessages" tabindex="0" role="log" aria-label="Przebieg rozmowy"></div>
-            </div>
-
-            <!-- Right: Shared Artifacts Board -->
-            <div class="board-pane">
-              <div class="board-header">
-                <div class="board-title">📌 Wspólna tablica ustaleń</div>
-                <div class="board-gen" id="boardGen">Wpisy</div>
-              </div>
-              <div class="board-content" id="boardContent" tabindex="0" role="region" aria-label="Ustalenia"></div>
-            </div>
-          </div>
-
-          <div class="sim-status" role="status" id="progress"></div>
-          <div class="sim-footer">
-            <form class="whisper-box" id="whisperForm">
-              <select class="whisper-select" id="whisperTarget" aria-label="Adresat szeptu"></select>
-              <input type="text" class="whisper-input" id="whisperInput" placeholder="Dodaj wskazówkę…" maxlength="240" aria-label="Wskazówka dla agenta" autocomplete="off" />
-              <button type="submit" class="btn btn-outline btn-sm">🤫 Szepnij</button>
-            </form>
-
-            <div class="action-bar">
-              <label class="temp-control" title="Poziom napięcia i asertywności agentów">
-                <span>Spór:</span>
-                <input type="range" id="tensionSlider" min="1" max="3" value="2" />
-                <span id="tensionLabel">Średni</span>
-              </label>
-              <button type="button" class="btn btn-outline btn-sm" id="twistBtn">🎲 Zwrot akcji</button>
-              <button type="button" class="btn btn-primary btn-sm" id="nextTurnBtn">▶ Następna tura</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10 MODES -->
-    <section id="tryby">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Orkiestracja Zespołu</span>
-          <h2>10 pomysłów na współpracę</h2>
-          <p>Takie role planujemy dla MindRoom AI. Trzy przykłady możesz już sprawdzić w symulatorze.</p>
-        </div>
-
-        <div class="modes-grid">
-          <div class="mode-card"><div class="mode-num">01 / ROUNDTABLE</div><h3>Okrągły Stół</h3><p>Równoprawna dyskusja rundowa z automatyczną syntezą ustaleń na wspólnej tablicy.</p></div>
-          <div class="mode-card"><div class="mode-num">02 / BRAINSTORM</div><h3>Burza Mózgów</h3><p>Wysoka temperatura kreatywna bez przedwczesnej krytyki, a następnie etap selekcji.</p></div>
-          <div class="mode-card"><div class="mode-num">03 / RED_TEAM</div><h3>Adwokat Diabła</h3><p>Jeden agent bezlitośnie testuje luki w planie lub architekturze pozostałych członków.</p></div>
-          <div class="mode-card"><div class="mode-num">04 / TRIBUNAL</div><h3>Sąd i Werdykt</h3><p>Prokurator, Obrońca i Sędzia ważą argumenty przed wydaniem końcowej rekomendacji.</p></div>
-          <div class="mode-card"><div class="mode-num">05 / NEGOTIATION</div><h3>Negocjacje z Ukrytym Celem</h3><p>Każda strona ma własny limit budżetu i warunki, które chce wynegocjować.</p></div>
-          <div class="mode-card"><div class="mode-num">06 / WRITERS_ROOM</div><h3>Studio Pisarskie</h3><p>Scenarzysta, Redaktor i Specjalista od ciągłości fabularnej budują spójny świat.</p></div>
-          <div class="mode-card"><div class="mode-num">07 / CODE_AUDIT</div><h3>Audyt Kodu &amp; Bezpieczeństwa</h3><p>Architekt, Inżynier Wydajności i Audytor JNI analizują fragmenty kodu krok po kroku.</p></div>
-          <div class="mode-card"><div class="mode-num">08 / EXPERT_PANEL</div><h3>Panel Ekspertów</h3><p>Specjaliści z różnych dziedzin (prawo, finanse, technologia) oceniają jeden problem.</p></div>
-          <div class="mode-card"><div class="mode-num">09 / WAR_GAME</div><h3>Symulacja Kryzysowa</h3><p>Dynamiczne zdarzenia losowe wymuszają natychmiastową zmianę strategii zespołu.</p></div>
-          <div class="mode-card"><div class="mode-num">10 / SOCRATIC</div><h3>Mentor Sokratyczny</h3><p>Agenci prowadzą użytkownika pytaniami naprowadzającymi zamiast podawać gotowce.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4 MEMORY LAYERS -->
-    <section id="pamiec">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Zarządzanie Kontekstem</span>
-          <h2>Cztery warstwy pamięci w planach</h2>
-          <p>Projektowana specjalnie pod ograniczone okna kontekstu i pamięć RAM urządzeń mobilnych.</p>
-        </div>
-
-        <div class="memory-grid">
-          <div class="mem-card">
-            <div class="mem-badge">L1</div>
-            <div>
-              <h3>Kontekst bieżącej tury (KV-Cache)</h3>
-              <p>Kontekst obejmuje temat, historię rozmowy i zadanie bieżącego agenta. W prototypie limit wynosi 2048 tokenów.</p>
-            </div>
-          </div>
-          <div class="mem-card">
-            <div class="mem-badge">L2</div>
-            <div>
-              <h3>Wspólna tablica ustaleń</h3>
-              <p>Atomowo aktualizowane podsumowanie decyzji chronione licznikiem generacji w bazie Room, widoczne dla wszystkich uczestników dyskusji.</p>
-            </div>
-          </div>
-          <div class="mem-card">
-            <div class="mem-badge">L3</div>
-            <div>
-              <h3>Prywatne notatki i szepty</h3>
-              <p>Docelowo każdy agent otrzyma osobne instrukcje. W internetowej demonstracji wskazówki są jawne.</p>
-            </div>
-          </div>
-          <div class="mem-card">
-            <div class="mem-badge">L4</div>
-            <div>
-              <h3>Pamięć długoterminowa projektu</h3>
-              <p>Trwała baza SQLite przechowująca historię sesji, profile person oraz zatwierdzone dokumenty między kolejnymi uruchomieniami aplikacji.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GGUF CALCULATOR -->
-    <section id="kalkulator">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Dobór Modelu Lokalnego</span>
-          <h2>Kalkulator kompatybilności GGUF</h2>
-          <p>Oszacuj pamięć dla jednego modelu na telefonie lub tablecie. Możesz też wskazać własny plik GGUF. Strona odczyta tylko jego rozmiar.</p>
-        </div>
-
-        <div class="calc-box">
-          <div class="calc-controls">
-            <div>
-              <span class="calc-label">1. Pamięć RAM urządzenia</span>
-              <div class="ram-pills" id="ramPills"><button class="ram-btn" data-ram="4">4 GB</button><button class="ram-btn" data-ram="24">24 GB</button>
-                <button type="button" class="ram-btn" data-ram="6">6 GB</button>
-                <button type="button" class="ram-btn" data-ram="8">8 GB</button>
-                <button type="button" class="ram-btn active" data-ram="12">12 GB</button>
-                <button type="button" class="ram-btn" data-ram="16">16 GB</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="calc-label" for="modelSelect">2. Przykładowy model GGUF</label>
-              <select class="whisper-select" id="modelSelect" style="width: 100%;">
-                <option value="qwen3_1_7b">Qwen3 1.7B (Q8_0)</option>
-                <option value="llama32_3b">Llama 3.2 3B (Q4_K_M)</option>
-                <option value="qwen3_4b" selected>Qwen3 4B (Q4_K_M)</option>
-                <option value="gemma3_4b">Gemma 3 4B (Q4_K_M)</option>
-                <option value="bielik_4_5b">Bielik 4.5B v3 (Q4_K_M)</option>
-              <option value="custom" disabled>Własny plik GGUF</option></select>
-            </div>
-            <div><label class="calc-label" for="ctx">3. Długość kontekstu</label><select class="whisper-select" id="ctx"><option value="2048">2 048 tokenów</option><option value="4096">4 096 tokenów</option><option value="8192">8 192 tokeny</option></select></div>
-            <div><label class="calc-label" for="gguf">Opcjonalnie • własny plik GGUF</label><input id="gguf" type="file" accept=".gguf"><p id="fileStatus" role="status"></p></div>
-          </div>
-          <div class="calc-result" aria-live="polite">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong id="calcStatusTitle" style="font-size:1rem;">Kalkulacja pamięci</strong>
-              <span id="calcRamSummary" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--accent-cyan);">6.9 / 12.0 GB RAM</span>
-            </div>
-
-            <div class="ram-bar-wrap" aria-label="Zużycie pamięci RAM">
-              <div class="ram-seg-os" id="barOs" style="width:32%"></div>
-              <div class="ram-seg-model" id="barModel" style="width:22%"></div>
-              <div class="ram-seg-kv" id="barKv" style="width:6%"></div>
-            </div>
-
-            <div class="ram-legend">
-              <span><i class="legend-dot" style="background:#475569"></i>System Android (<span id="lblOs">3.8 GB</span>)</span>
-              <span><i class="legend-dot" style="background:var(--accent-primary)"></i>Wagi GGUF (<span id="lblModel">2.58 GB</span>)</span>
-              <span><i class="legend-dot" style="background:var(--accent-cyan)"></i>Bufor kontekstu (<span id="lblKv">0.55 GB</span>)</span>
-            </div>
-
-            <p id="calcAdvice" style="font-size:0.86rem; color:var(--text-secondary);">
-              </p>
-
-            <div class="calc-metrics">
-              <div>
-                <div class="metric-val" id="metricSpeed" style="color:var(--accent-emerald);">—</div>
-                <div class="metric-lbl">Bilans RAM</div>
-              </div>
-              <div>
-                <div class="metric-val" id="metricCtx" style="color:var(--accent-cyan);">—</div>
-                <div class="metric-lbl">Kontekst</div>
-              </div>
-              <div>
-                <div class="metric-val" id="metricThreads" style="color:#a5b4fc;">—</div>
-                <div class="metric-lbl">Użycie RAM</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ARCHITECTURE & ROADMAP -->
-    <section id="architektura">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Pod Maską</span>
-          <h2>Natywna architektura TeamAI</h2>
-          <p>Zbudowana bez ciężkich frameworków pośrednich — bezpośredni most C++ JNI z pełną kontrolą cyklu życia pamięci.</p>
-        </div>
-
-        <div class="arch-grid">
-          <div class="panel-card">
-            <h3>⚙️ Stos technologiczny</h3>
-            <div class="stack-list">
-              <div class="stack-row"><span>Silnik inferencji</span><code>llama.cpp (rewizja b6000)</code></div>
-              <div class="stack-row"><span>Most natywny</span><code>C++17 JNI + rejestr uchwytów RAII</code></div>
-              <div class="stack-row"><span>Ochrona odpowiedzi</span><code>ReplyGuard • puste odpowiedzi i serie znaków</code></div>
-              <div class="stack-row"><span>Baza danych i stan</span><code>Android Room / SQLite WAL</code></div>
-              <div class="stack-row"><span>Bezpieczeństwo</span><code>Kontrola plików SHA-256</code></div>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <h3>🗺️ Plan rozwoju</h3>
-            <div class="stack-list">
-              <div class="stack-row"><span><strong>v0.1.2 (Obecna)</strong> — Walidacja ARM64, ReplyGuard, import GGUF z SHA-256</span><code>GOTOWE</code></div>
-              <div class="stack-row"><span><strong>v0.2.0</strong> — Kwantyzacja KV-cache Q8_0, optymalizacja wątków big.LITTLE</span><code>PLAN</code></div>
-              <div class="stack-row"><span><strong>v0.3.0</strong> — Współdzielenie 1 modelu w RAM dla N agentów (zero przeładowań)</span><code>PLAN</code></div>
-              <div class="stack-row"><span><strong>v1.0.0</strong> — Hybryda GGUF + API chmurowe, eksport raportów PDF/Markdown</span><code>PLAN</code></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRICING & JSON EXPORT -->
-    <section id="cennik">
-      <div class="container">
-        <div class="sec-head">
-          <span class="sec-tag">Model Dostępu</span>
-          <h2>Wersje i eksport konfiguracji zespołu</h2>
-          <p>Projektowane pakiety i orientacyjne ceny. Sprzedaż nie jest jeszcze dostępna. Możesz pobrać konfigurację wybranego scenariusza bez treści rozmowy i szeptów.</p>
-        </div>
-
-        <div class="pricing-grid">
-          <div class="price-card">
-            <div>
-              <strong>Starter Local</strong>
-              <div class="price-val">0 zł <span>/ plan bezpłatny</span></div>
-              <ul class="price-list">
-                <li>Nielimitowane rozmowy na własnych modelach GGUF</li>
-                <li>Do 3 agentów przy Okrągłym Stole</li>
-                <li>Własne instrukcje dla agentów</li>
-                <li>Wspólna tablica ustaleń</li>
-              </ul>
-            </div>
-            <button type="button" class="btn btn-outline" id="copyJsonBtn">Kopiuj zespół jako JSON</button><button class="btn btn-outline" id="download" type="button">Pobierz plik JSON ↓</button><textarea id="manual" hidden readonly aria-label="JSON do ręcznego skopiowania"></textarea>
-          </div>
-
-          <div class="price-card featured">
-            <div>
-              <strong>MindRoom Pro</strong>
-              <div class="price-val">29 zł <span>/ jednorazowo</span></div>
-              <ul class="price-list">
-                <li>Do 8 agentów w jednej sesji</li>
-                <li>Wszystkie 10 trybów współpracy</li>
-                <li>Współdzielenie 1 modelu w RAM bez przeładowań</li>
-                <li>Eksport sesji do PDF i Markdown</li>
-              </ul>
-            </div>
-            <a href="#symulator" class="btn btn-primary">Wypróbuj w symulatorze</a>
-          </div>
-
-          <div class="price-card">
-            <div>
-              <strong>Hybrid Cloud + Local</strong>
-              <div class="price-val">BYOK <span>/ własne klucze API</span></div>
-              <ul class="price-list">
-                <li>Łączenie lokalnych modeli z API OpenAI / Anthropic / Gemini</li>
-                <li>Lokalny model jako strażnik prywatności</li>
-                <li>Pełna kontrola kosztów tokenów</li>
-                <li>Brak pośredników po drodze</li>
-              </ul>
-            </div>
-            <button type="button" class="btn btn-outline" id="openPrivacyBtn">Prywatność w demo</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="container">
-      <div class="footer-links">
-        <a href="#symulator">Symulator</a>
-        <a href="#kalkulator">Kalkulator GGUF</a>
-        <a href="#architektura">Architektura</a>
-        <button type="button" id="footerPrivacyBtn">Prywatność w demo</button>
-      </div>
-      <p>Żubr Studio • MindRoom AI • Prototyp aplikacji TeamAI v0.1.2</p>
-    </div>
-  </footer>
-
-  <!-- PRIVACY MODAL -->
-  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
-    <div class="modal-card">
-      <h3 id="privacyTitle">Prywatność w demonstracji MindRoom AI</h3>
-<p>Symulacja działa w przeglądarce. Nie łączy się z API ani nie uruchamia modeli. Skrypt nie wysyła wiadomości, nie zapisuje ich w pamięci trwałej i nie szyfruje szeptów. Treść jest widoczna na ekranie.</p>
-<p>Reset czyści bieżący scenariusz. Kalkulator korzysta z rozmiaru wybranego pliku bez przesyłania go. Eksport JSON zawiera ustawienia, role i przykładowe cele, bez wpisanych wskazówek. Pobrany plik lub kopia w schowku pozostają pod Twoją kontrolą.</p>
-<div style="margin-top:18px; text-align:right;">
-        <button type="button" class="btn btn-primary btn-sm" id="closePrivacyBtn">Zamknij</button>
-      </div>
+  <!-- Pływające powiadomienie (Toast) zamiast alert() -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="flex items-center gap-3 rounded-xl border border-indigo-500/40 bg-[#111827]/95 px-4 py-3 text-sm text-gray-100 shadow-2xl backdrop-blur-md">
+      <span id="toast-icon" class="text-emerald-400">✓</span>
+      <span id="toast-message">Skopiowano do schowka</span>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div class="toast" id="toast" role="status">Skopiowano do schowka!</div>
+  <!-- Nawigacja -->
+  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#090D16]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25 transition-transform group-hover:scale-105">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-lg font-bold tracking-tight text-white">MindRoom <span class="text-indigo-400">AI</span></span>
+          <span class="block font-mono text-[11px] text-gray-400">TeamAI Engine v0.1.2</span>
+        </div>
+      </a>
 
-  <script>
-    (function () {
-      const SCENARIOS = {
-        negocjacje: {
-          title: "Negocjacje licencji Enterprise",
-          agents: [
-            {
-              id: "ceo",
-              name: "Marta (CEO)",
-              model: "Qwen3 4B",
-              color: "#818cf8",
-              role: "Sprzedawca — pilnuje marży i szybkiego zamknięcia",
-              secret: "Ukryty cel: Nie zejdź poniżej 180 tys. zł rocznie, ale możesz dorzucić wdrożenie gratis."
-            },
-            {
-              id: "cfo",
-              name: "Krzysztof (CFO)",
-              model: "Qwen3 1.7B",
-              color: "#34d399",
-              role: "Kupujący — tnie koszty i szuka gwarancji SLA",
-              secret: "Ukryty cel: Masz zatwierdzony budżet do 195 tys. zł, ale musisz wynegocjować rabat na start."
-            },
-            {
-              id: "legal",
-              name: "Anna (Radca)",
-              model: "Qwen3 4B",
-              color: "#22d3ee",
-              role: "Mediator — dba o bezpieczeństwo danych i RODO",
-              secret: "Ukryty cel: Wymuś zapis o przetwarzaniu 100% danych on-premise bez chmury."
-            }
-          ],
-          initialMessages: [
-            {
-              author: "Marta (CEO)",
-              color: "#818cf8",
-              turn: "Tura 1 • Qwen3 4B",
-              text: "Proponujemy pełną licencję TeamAI Enterprise dla 250 stanowisk w cenie 210 000 zł rocznie wraz ze wsparciem technicznym 24/7."
-            },
-            {
-              author: "Krzysztof (CFO)",
-              color: "#34d399",
-              turn: "Tura 2 • Qwen3 1.7B",
-              text: "Kwota przekracza nasze założenia na Q1. Przy umowie na 24 miesiące możemy rozmawiać o pułapie 165 000 zł rocznie."
-            }
-          ],
-          initialArtifacts: [
-            { label: "OFERTA WYJŚCIOWA", text: "210 000 zł / rok (250 stanowisk) vs kontrpropozycja 165 000 zł / rok." },
-            { label: "WYMAGANIE PRAWNE", text: "Weryfikacja klauzuli local-first i braku transferu danych poza urządzenia." }
-          ],
-          turns: [
-            {
-              author: "Anna (Radca)",
-              color: "#22d3ee",
-              model: "Qwen3 4B",
-              text: "Zanim ustalimy kwotę: umowa musi gwarantować tryb offline-first z szyfrowaniem Keystore AES-256. To obniża nasz koszt audytu bezpieczeństwa o 30 tys. zł.",
-              artifact: { label: "KOMPROMIS PRAWNY", text: "Zatwierdzono wymóg 100% przetwarzania lokalnego (oszczędność na audycie RODO)." }
-            },
-            {
-              author: "Marta (CEO)",
-              color: "#818cf8",
-              model: "Qwen3 4B",
-              text: "Uwzględniając oszczędność na audycie, możemy zejść do 185 000 zł rocznie i włączyć pakiet wdrożeniowy w cenę, jeśli podpiszemy list intencyjny w tym tygodniu.",
-              artifact: { label: "NOWA OFERTA", text: "185 000 zł / rok + darmowe wdrożenie przy podpisaniu w tym tygodniu." }
-            },
-            {
-              author: "Krzysztof (CFO)",
-              color: "#34d399",
-              model: "Qwen3 1.7B",
-              text: "185 000 zł z darmowym wdrożeniem i gwarancją SLA 99,9% mieści się w naszym limicie. Akceptuję warunki pod warunkiem płatności w dwóch transzach.",
-              artifact: { label: "POROZUMIENIE KOŃCOWE", text: "Uzgodniono 185 000 zł / rok, darmowe wdrożenie, 2 transze płatności." }
-            }
-          ],
-          twists: [
-            "ZWROT AKCJI: Zarząd kupującego wymaga uruchomienia pilotażu na 30 telefonach w ciągu 7 dni!",
-            "ZWROT AKCJI: Konkurencja złożyła ofertę tańszą o 15%, ale wymaga wysyłania logów do chmury."
-          ]
-        },
+      <!-- Menu Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+        <a href="#symulator" class="hover:text-indigo-400 transition-colors">Okrągły Stół (Demo)</a>
+        <a href="#tryby" class="hover:text-indigo-400 transition-colors">Tryby i Pamięć</a>
+        <a href="#sprzet" class="hover:text-indigo-400 transition-colors">Menedżer Modeli</a>
+        <a href="#architektura" class="hover:text-indigo-400 transition-colors">Architektura</a>
+        <a href="#cennik" class="hover:text-indigo-400 transition-colors">Cennik</a>
+      </nav>
 
-        pisarskie: {
-          title: "Studio pisarskie: Thriller „PAMIĘĆ”",
-          agents: [
-            {
-              id: "writer",
-              name: "Adam (Scenarzysta)",
-              model: "Qwen3 4B",
-              color: "#818cf8",
-              role: "Tworzy zwroty fabularne i dialogi",
-              secret: "Ukryty cel: Wprowadź motyw ukrytej partycji w pamięci telefonu głównego bohatera."
-            },
-            {
-              id: "editor",
-              name: "Klara (Redaktor)",
-              model: "Gemma 3 4B",
-              color: "#f43f5e",
-              role: "Pilnuje tempa akcji i wiarygodności",
-              secret: "Ukryty cel: Skracaj zbyt długie opisy techniczne na rzecz napięcia."
-            },
-            {
-              id: "lore",
-              name: "Wiktor (Konsultant)",
-              model: "Qwen3 1.7B",
-              color: "#22d3ee",
-              role: "Dba o realizm kryptograficzny i sprzętowy",
-              secret: "Ukryty cel: Zadbaj, by mechanizm szyfrowania był zgodny z prawdziwym Android Keystore."
-            }
-          ],
-          initialMessages: [
-            {
-              author: "Adam (Scenarzysta)",
-              color: "#818cf8",
-              turn: "Tura 1 • Qwen3 4B",
-              text: "Otwieramy scenę w nocnym pociągu: bohater odkrywa, że jego własny asystent AI wysyłał mu zaszyfrowane wskazówki sprzed utraty pamięci."
-            },
-            {
-              author: "Klara (Redaktor)",
-              color: "#f43f5e",
-              turn: "Tura 2 • Gemma 3 4B",
-              text: "Świetny punkt wyjścia, ale potrzebujemy tykającego zegara — dlaczego musi odszyfrować te notatki przed stacją końcową?"
-            }
-          ],
-          initialArtifacts: [
-            { label: "SCENA 1 • LOKACJA", text: "Nocny pociąg ekspresowy. Brak zasięgu sieci komórkowej — działa tylko lokalny model." },
-            { label: "REKWIZYT", text: "Zaszyfrowana baza notatek prywatnych w pamięci urządzenia." }
-          ],
-          turns: [
-            {
-              author: "Wiktor (Konsultant)",
-              color: "#22d3ee",
-              model: "Qwen3 1.7B",
-              text: "Klucz w Android Keystore wygasa po 5 nieudanych próbach autoryzacji biometrycznej. Zostały mu dokładnie dwie próby, inaczej baza wymaże się automatycznie.",
-              artifact: { label: "STAWKA DRAMATYCZNA", text: "Pozostały tylko 2 próby odblokowania klucza AES-256 przed trwałym wymazaniem." }
-            },
-            {
-              author: "Adam (Scenarzysta)",
-              color: "#818cf8",
-              model: "Qwen3 4B",
-              text: "Genialne! W ukrytej partycji odkrywa nagranie własnego głosu: to on sam zlecił agentowi zablokowanie wspomnień, by chronić świadka.",
-              artifact: { label: "PLOT TWIST AKTU I", text: "Bohater sam zlecił swojemu lokalnemu agentowi wymazanie własnych wspomnień." }
-            }
-          ],
-          twists: [
-            "ZWROT AKCJI: Bateria telefonu spada do 4%, a model 4B potrzebuje jeszcze 90 sekund na analizę!",
-            "ZWROT AKCJI: Pasażer z przedziału obok ma identyczny model smartfona i próbuje nawiązać połączenie NFC."
-          ]
-        },
+      <div class="flex items-center gap-3">
+        <a href="#symulator" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all">
+          Uruchom Symulator
+        </a>
+        <!-- Przycisk menu mobilnego -->
+        <button id="mobile-menu-btn" aria-label="Menu" class="rounded-xl border border-gray-800 bg-gray-900/70 p-2 text-gray-300 md:hidden hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
 
-        debata: {
-          title: "Debata: Lokalne SLM vs Chmura LLM",
-          agents: [
-            {
-              id: "local",
-              name: "Dr Marek (Edge AI)",
-              model: "Qwen3 4B",
-              color: "#34d399",
-              role: "Zwolennik lokalnych modeli GGUF na smartfonach",
-              secret: "Ukryty cel: Udowodnij, że 4B z dobrym kontekstem wygrywa prywatnością i zerowym opóźnieniem sieci."
-            },
-            {
-              id: "cloud",
-              name: "Karolina (Cloud Arch)",
-              model: "Qwen3 4B",
-              color: "#818cf8",
-              role: "Zwolenniczka dużych modeli serwerowych",
-              secret: "Ukryty cel: Wskaż ograniczenia baterii i pamięci RAM na urządzeniach mobilnych."
-            },
-            {
-              id: "mod",
-              name: "Piotr (Moderator)",
-              model: "Qwen3 1.7B",
-              color: "#f59e0b",
-              role: "Syntetyzuje wnioski do architektury hybrydowej",
-              secret: "Ukryty cel: Doprowadź do modelu hybrydowego (lokalny filtr + opcjonalna chmura)."
-            }
-          ],
-          initialMessages: [
-            {
-              author: "Dr Marek (Edge AI)",
-              color: "#34d399",
-              turn: "Tura 1 • Qwen3 4B",
-              text: "Nowoczesne układy ARM z instrukcjami dotprod i i8mm osiągają ponad 20 tokenów/s na modelach 4B. Prywatne dokumenty w ogóle nie muszą opuszczać telefonu."
-            },
-            {
-              author: "Karolina (Cloud Arch)",
-              color: "#818cf8",
-              turn: "Tura 2 • Qwen3 4B",
-              text: "Zgoda co do prywatności, ale przy analizie 200-stronicowych raportów telefon zużyje 15% baterii, podczas gdy chmura zrobi to w 3 sekundy."
-            }
-          ],
-          initialArtifacts: [
-            { label: "TEZA EDGE AI", text: "0 ms opóźnienia sieciowego, 100% prywatności RODO, praca w trybie samolotowym." },
-            { label: "TEZA CLOUD AI", text: "Większa moc obliczeniowa dla masowych dokumentów bez obciążania baterii." }
-          ],
-          turns: [
-            {
-              author: "Piotr (Moderator)",
-              color: "#f59e0b",
-              model: "Qwen3 1.7B",
-              text: "Połączmy oba podejścia: lokalny agent na smartfonie anonimizuje dane i prowadzi bieżącą pracę, a do chmury wysyła wyłącznie zanonimizowane zapytania.",
-              artifact: { label: "ARCHITEKTURA HYBRYDOWA", text: "Lokalny strażnik prywatności (GGUF) + opcjonalne API chmurowe BYOK." }
-            }
-          ],
-          twists: [
-            "ZWROT AKCJI: Awaria globalnego dostawcy chmury odcina dostęp do API na 4 godziny!",
-            "ZWROT AKCJI: Nowy regulator wprowadza zakaz przesyłania danych medycznych i prawnych poza urządzenie."
-          ]
-        }
-      };
+    <!-- Menu Mobilne rozwijane -->
+    <div id="mobile-menu" class="hidden border-t border-gray-800 bg-[#090D16] px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-medium text-gray-300">
+        <a href="#symulator" class="mobile-link py-1 hover:text-indigo-400">Okrągły Stół (Symulator)</a>
+        <a href="#tryby" class="mobile-link py-1 hover:text-indigo-400">Tryby Współpracy i Pamięć</a>
+        <a href="#sprzet" class="mobile-link py-1 hover:text-indigo-400">Inteligentny Menedżer Modeli</a>
+        <a href="#architektura" class="mobile-link py-1 hover:text-indigo-400">Architektura i Roadmapa</a>
+        <a href="#cennik" class="mobile-link py-1 hover:text-indigo-400">Cennik Freemium</a>
+      </div>
+    </div>
+  </header>
 
-      let currentScenarioKey = "negocjacje";
-      let showSecrets = false;
-      let turnIndex = 0;
-      let twistIndex = 0;
-      const $=id=>document.getElementById(id);
-      let count,done,events,timer;
-      function pressed(b,on){ b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on) }
-      function progress(){
-        const sc=SCENARIOS[currentScenarioKey];
-        const last=turnIndex>=sc.turns.length;
-        nextTurnBtn.textContent=done?'Od początku':pendingWhisper?'Odbierz odpowiedź':last?'Podsumuj':'Następna tura →';
-        twistBtn.disabled=done||twistIndex>=sc.twists.length;
-        for(const el of whisperForm.elements) el.disabled=done||!!pendingWhisper;
-        tensionSlider.disabled=done;
-        $('progress').textContent=done?'Koniec scenariusza • Podsumowanie znajdziesz też na tablicy.':pendingWhisper?'Czeka wskazówka dla '+pendingWhisper.agent.name:sc.title+' • '+count+' z '+(count+sc.turns.length-turnIndex)+' wypowiedzi';
-      }
-      let pendingWhisper = null;
+  <!-- Sekcja Hero -->
+  <section class="relative overflow-hidden bg-grid-pattern pt-14 pb-20 sm:pt-20 sm:pb-28">
+    <!-- Poświaty w tle -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-96 w-[42rem] rounded-full bg-indigo-600/20 blur-[120px]"></div>
+    <div class="pointer-events-none absolute top-40 right-10 h-72 w-72 rounded-full bg-emerald-500/10 blur-[100px]"></div>
 
-      const agentsStrip = document.getElementById("agentsStrip");
-      const chatMessages = document.getElementById("chatMessages");
-      const boardContent = document.getElementById("boardContent");
-      const boardGen = document.getElementById("boardGen");
-      const whisperTarget = document.getElementById("whisperTarget");
-      const whisperInput = document.getElementById("whisperInput");
-      const whisperForm = document.getElementById("whisperForm");
-      const toggleSecretsBtn = document.getElementById("toggleSecretsBtn");
-      const nextTurnBtn = document.getElementById("nextTurnBtn");
-      const twistBtn = document.getElementById("twistBtn");
-      const resetSimBtn = document.getElementById("resetSimBtn");
-      const tensionSlider = document.getElementById("tensionSlider");
-      const tensionLabel = document.getElementById("tensionLabel");
-      const simBody = document.getElementById("simBody");
-      const tabChatBtn = document.getElementById("tabChatBtn");
-      const tabBoardBtn = document.getElementById("tabBoardBtn");
+    <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      <!-- Odznaki technologiczne -->
+      <div class="mb-8 flex flex-wrap items-center justify-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 font-mono text-xs font-medium text-emerald-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+          100% Offline • llama.cpp
+        </span>
+        <span class="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 font-mono text-xs font-medium text-indigo-300">
+          Qwen3 • Bielik • Gemma • Llama
+        </span>
+        <span class="rounded-full border border-gray-700 bg-gray-800/70 px-3.5 py-1 font-mono text-xs font-medium text-gray-300">
+          Każdy smartfon z Androidem
+        </span>
+        <span class="rounded-full border border-purple-500/30 bg-purple-500/10 px-3.5 py-1 font-mono text-xs font-medium text-purple-300">
+          Bez programowania
+        </span>
+      </div>
 
-      function showToast(msg) {
-        const toast = document.getElementById("toast");
-        toast.textContent = msg;
-        toast.classList.add("show");
-        clearTimeout(timer); timer=setTimeout(() => toast.classList.remove("show"), 2600);
-      }
+      <h1 class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.12]">
+        Jeden pokój. Wiele umysłów.<br />
+        <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
+          Nieskończone możliwości.
+        </span>
+      </h1>
 
-      function renderScenario(key) {
-        currentScenarioKey = key;
-        turnIndex = 0;
-        twistIndex = 0;
-        done=false;events=[];whisperInput.value='';showSecrets=false;
-        pressed(toggleSecretsBtn,false);toggleSecretsBtn.textContent='Pokaż ukryte cele';
-        tensionSlider.value=2;tensionSlider.dispatchEvent(new Event('input'));
-        tabChatBtn.click();$('manual').hidden=true;
-        pendingWhisper = null;
+      <p class="mx-auto mt-6 max-w-2xl text-base text-gray-300 sm:text-lg leading-relaxed">
+        Pierwsza na Androida aplikacja <strong class="text-white">local-first</strong> napędzana silnikiem <span class="font-mono text-indigo-300">TeamAI</span>. Stwórz własny zespół autonomicznych agentów AI na lokalnych modelach GGUF lub API chmurowych, przydziel im role oraz <span class="text-emerald-400 font-medium">ukryte cele</span> i obserwuj ich współpracę na żywo.
+      </p>
 
-        const sc = SCENARIOS[key];
+      <!-- Przyciski CTA -->
+      <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="#symulator" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl shadow-indigo-600/30 hover:bg-indigo-500 transition-all">
+          <span>Przetestuj Okrągły Stół na żywo</span>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </a>
+        <a href="#architektura" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-gray-700 bg-[#111827] px-7 py-3.5 text-sm sm:text-base font-semibold text-gray-200 hover:border-indigo-500/50 hover:bg-gray-800/80 transition-all">
+          <span>Architektura i Roadmapa</span>
+        </a>
+      </div>
 
-        // Update scenario buttons
-        document.querySelectorAll(".scenario-btn").forEach(btn => {
-          pressed(btn,btn.dataset.scenario===key);
-        });
+      <!-- Szybkie statystyki techniczne -->
+      <div class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-emerald-400">b6000</div>
+          <div class="mt-1 text-xs text-gray-400">Przypięta rewizja llama.cpp</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-indigo-400">1 Model → N Ról</div>
+          <div class="mt-1 text-xs text-gray-400">Współdzielenie wag w RAM</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-purple-400">AES-256</div>
+          <div class="mt-1 text-xs text-gray-400">Szyfrowanie szeptów (Keystore)</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-amber-400">Wszystkie ekrany</div>
+          <div class="mt-1 text-xs text-gray-400">Smartfony, tablety i ekrany składane</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        // Render agents
-        agentsStrip.innerHTML = "";
-        whisperTarget.innerHTML = "";
-        sc.agents.forEach(ag => {
-          const card = document.createElement("div");
-          card.className = "agent-pill";
-          card.innerHTML = `
-            <div class="agent-pill-head">
-              <div class="agent-name" style="color:${ag.color}">● ${ag.name}</div>
-              <span class="agent-badge">${ag.model}</span>
-            </div>
-            <div class="agent-role">${ag.role}</div>
-            <div class="agent-secret ${showSecrets ? "visible" : ""}">${ag.secret}</div>
-          `;
-          agentsStrip.appendChild(card);
+  <!-- SEKCJA 2: Interaktywny Symulator „Okrągły Stół AI” (Responsywny układ na każdy smartfon) -->
+  <section id="symulator" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Interaktywne Demo Produktu</span>
+          <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Okrągły Stół AI — Symulator na żywo</h2>
+          <p class="mt-2 max-w-2xl text-sm sm:text-base text-gray-400">
+            Wybierz scenariusz, podejrzyj ukryte cele agentów, wyślij prywatny <strong class="text-indigo-300">szept na ucho</strong> lub wrzuć zwrot akcji, aby zobaczyć, jak zespół reaguje na dowolnym ekranie Androida.
+          </p>
+        </div>
 
-          const opt = document.createElement("option");
-          opt.value = ag.id;
-          opt.textContent = "Do: " + ag.name;
-          whisperTarget.appendChild(opt);
-        });
+        <!-- Wybór 3 scenariuszy -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectScenario('negotiation')" id="btn-scen-negotiation" class="scen-btn rounded-xl border border-indigo-500 bg-indigo-600/20 px-3.5 py-2 text-xs sm:text-sm font-medium text-white transition-all">
+            💼 Negocjacje biznesowe
+          </button>
+          <button onclick="selectScenario('memory')" id="btn-scen-memory" class="scen-btn rounded-xl border border-gray-800 bg-[#111827] px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:border-gray-700 transition-all">
+            📚 Studio pisarskie („PAMIĘĆ”)
+          </button>
+          <button onclick="selectScenario('debate')" id="btn-scen-debate" class="scen-btn rounded-xl border border-gray-800 bg-[#111827] px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:border-gray-700 transition-all">
+            ⚖️ Debata technologiczna
+          </button>
+        </div>
+      </div>
 
-        // Render initial messages
-        count=sc.initialMessages.length; chatMessages.innerHTML = "";
-        sc.initialMessages.forEach(m => appendMessage(m.author, m.color, m.turn, m.text, ""));
-
-        // Render initial artifacts
-        boardContent.innerHTML = "";
-        progress();sc.initialArtifacts.forEach(a => appendArtifact(a.label, a.text));
-        boardGen.textContent = "Wpisy: "+boardContent.childElementCount;
-      }
-
-      function appendMessage(author, color, turn, text, extraClass) {
-        const div = document.createElement("div");
-        div.className = "msg" + (extraClass ? " " + extraClass : "");
-        div.innerHTML = `
-          <div class="msg-meta">
-            <span class="msg-author" style="color:${color}">${author}</span>
-            <span class="msg-turn">${turn}</span>
+      <!-- Ramka symulatora aplikacji Android -->
+      <div class="rounded-3xl border-2 border-gray-800 bg-[#0D1322] p-2.5 sm:p-4 shadow-2xl shadow-indigo-950/30">
+        <!-- Górny pasek urządzenia / Telemetria na żywo -->
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800/90 bg-[#111827] px-4 py-2.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-400">
+              <span id="sim-status-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span id="sim-status-text">RUNNING • Runda <span id="sim-round-counter">1</span>/5</span>
+            </span>
+            <span class="font-mono text-xs text-gray-300">
+              RAM: <strong id="tel-model" class="text-indigo-300">Qwen3-4B-Q4_K_M.gguf</strong>
+            </span>
           </div>
-          <div class="msg-text"></div>
-        `;
-        div.lastElementChild.textContent=text; chatMessages.appendChild(div);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-emerald-400" title="Prędkość generowania">
+              ⚡ <span id="tel-tps">24.8</span> tok/s
+            </span>
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-indigo-300" title="Proportional Set Size">
+              🧠 PSS: <span id="tel-pss">3.8 GB</span>
+            </span>
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-purple-300" title="Izolacja pamięci kontekstu">
+              🔒 KV-cache: Izolowany
+            </span>
+          </div>
+        </div>
+
+        <!-- Pasek agentów biorących udział w sesji -->
+        <div class="mb-3 rounded-2xl border border-gray-800 bg-[#111827]/90 p-3">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Aktywny zespół przy stole:</span>
+            <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-amber-300 select-none">
+              <input type="checkbox" id="toggle-secrets" onchange="renderAgents()" class="h-4 w-4 rounded border-gray-700 bg-gray-900 text-indigo-600 focus:ring-indigo-500" />
+              <span>👁️ Pokaż ukryte cele agentów (Encrypted Note)</span>
+            </label>
+          </div>
+          <div id="agents-bar" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Wypełniane dynamicznie przez JS -->
+          </div>
+        </div>
+
+        <!-- Przełącznik zakładek dla mniejszych ekranów telefonów (Czat vs Tablica Wyników) -->
+        <div class="mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-gray-800 bg-[#111827] p-1.5 lg:hidden">
+          <button onclick="switchMobilePane('chat')" id="tab-mobile-chat" class="rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all">
+            💬 Rozmowa zespołu
+          </button>
+          <button onclick="switchMobilePane('board')" id="tab-mobile-board" class="rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all">
+            📋 Tablica Artefaktów
+          </button>
+        </div>
+
+        <!-- Główny obszar (Na telefonach zakładki, na szerszych ekranach widok dzielony) -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          
+          <!-- LEWY PANEL: Czat zespołu + Sterowanie -->
+          <div id="pane-chat" class="flex flex-col rounded-2xl border border-gray-800 bg-[#111827] lg:col-span-7">
+            <!-- Nagłówek tematu -->
+            <div class="border-b border-gray-800 px-4 py-3">
+              <div class="font-mono text-[11px] uppercase text-indigo-400">Temat sesji</div>
+              <div id="sim-topic" class="text-sm font-semibold text-white">
+                Napiszcie pierwszy rozdział thrillera psychologicznego „PAMIĘĆ”.
+              </div>
+            </div>
+
+            <!-- Okno wiadomości -->
+            <div id="chat-feed" class="flex-1 space-y-3 overflow-y-auto p-4 max-h-[430px] min-h-[340px]">
+              <!-- Wypełniane dynamicznie przez JS -->
+            </div>
+
+            <!-- Panel Interakcji Reżysera (Szept, Zwrot akcji, Suwak, Następna runda) -->
+            <div class="border-t border-gray-800 bg-[#0B101D] p-3.5 rounded-b-2xl space-y-3">
+              <!-- Szept na ucho -->
+              <div class="flex flex-col gap-2 sm:flex-row">
+                <select id="whisper-target" aria-label="Adresat szeptu" class="rounded-xl border border-gray-700 bg-gray-900 px-3 py-2 text-xs font-medium text-indigo-300 focus:border-indigo-500 focus:outline-none">
+                  <!-- Opcje agentów wypełniane dynamicznie -->
+                </select>
+                <div class="relative flex-1 flex gap-2">
+                  <input type="text" id="whisper-input" placeholder="Wpisz tajny szept na ucho wybranego agenta..." class="w-full rounded-xl border border-gray-700 bg-gray-900 px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
+                  <button onclick="sendWhisper()" class="shrink-0 rounded-xl bg-amber-600/90 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-500 transition-colors" title="Wyślij tajną instrukcję (WHISPER)">
+                    🤫 Szept
+                  </button>
+                </div>
+              </div>
+
+              <!-- Suwak temperatury sporu + Przyciski akcji -->
+              <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex-1 max-w-xs">
+                  <div class="mb-1 flex justify-between text-[11px] font-medium">
+                    <span class="text-emerald-400">🤝 Współpraca</span>
+                    <span id="conflict-label" class="font-mono text-gray-300">Zbalansowany (50%)</span>
+                    <span class="text-rose-400">⚔️ Ostry spór</span>
+                  </div>
+                  <input type="range" id="conflict-slider" min="0" max="100" value="50" oninput="updateConflictLabel(this.value)" class="w-full" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="triggerPlotTwist()" class="rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-300 hover:bg-purple-500/25 transition-all">
+                    ⚡ Zwrot akcji
+                  </button>
+                  <button onclick="toggleAutoPlay()" id="btn-autoplay" class="rounded-xl border border-gray-700 bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-200 hover:bg-gray-700 transition-all">
+                    ▶️ Auto
+                  </button>
+                  <button onclick="nextTurn()" id="btn-next-turn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all">
+                    Następna tura →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRAWY PANEL: Dynamiczna Tablica Wyników (Artefakty) -->
+          <div id="pane-board" class="hidden lg:flex flex-col rounded-2xl border border-gray-800 bg-[#111827] lg:col-span-5">
+            <div class="flex items-center justify-between border-b border-gray-800 px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+                <span class="text-sm font-bold text-white">Dynamiczna Tablica Artefaktów</span>
+              </div>
+              <span class="rounded-md bg-gray-800 px-2 py-0.5 font-mono text-[11px] text-gray-400">Live Sync</span>
+            </div>
+
+            <div class="flex-1 space-y-4 p-4 overflow-y-auto max-h-[540px]">
+              <!-- Blok dokumentu / wyniku -->
+              <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3.5">
+                <div class="mb-2 flex items-center justify-between">
+                  <span id="artifact-title" class="font-mono text-xs font-semibold text-emerald-400">📄 Szkic Rozdziału 1 (Markdown)</span>
+                  <span id="artifact-version" class="font-mono text-[11px] text-gray-500">v0.1</span>
+                </div>
+                <div id="artifact-content" class="text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-line">
+                  <!-- Wypełniane dynamicznie przez JS -->
+                </div>
+              </div>
+
+              <!-- Pamięć wspólna (Shared Notes) -->
+              <div class="rounded-xl border border-indigo-500/20 bg-indigo-950/15 p-3.5">
+                <div class="mb-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-indigo-300">
+                  <span>🧠 Pamięć Wspólna Zespołu (Shared Notes)</span>
+                </div>
+                <ul id="shared-memory-list" class="list-disc pl-4 space-y-1 text-xs text-gray-300">
+                  <!-- Wypełniane dynamicznie przez JS -->
+                </ul>
+              </div>
+
+              <!-- System Głosowania i Detektor Zapętlenia -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3">
+                  <div class="font-mono text-[11px] text-gray-400">🗳️ Status głosowania</div>
+                  <div id="voting-status" class="mt-1 text-xs font-semibold text-white">Konsensus w toku (3/4)</div>
+                </div>
+                <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3">
+                  <div class="font-mono text-[11px] text-gray-400">🔄 Detektor zapętlenia</div>
+                  <div id="loop-status" class="mt-1 font-mono text-xs font-semibold text-emerald-400">Nowość: 92% (OK)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 3: 10 Trybów Współpracy, Tryb Niezależnego Myślenia i 4 Warstwy Pamięci -->
+  <section id="tryby" class="border-t border-gray-800/80 bg-[#0B101D] py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">Uniwersalny Silnik Pracy</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">10 trybów współpracy i 4 warstwy pamięci</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Od luźnych debat filozoficznych, przez programowanie i audyt bezpieczeństwa, aż po wielorozdziałowe powieści. Zero bezkrytycznego potakiwania między modelami.
+        </p>
+      </div>
+
+      <!-- Siatka 10 trybów -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">💬</div>
+          <h3 class="font-bold text-white text-sm">Dyskusja</h3>
+          <p class="mt-1 text-xs text-gray-400">Swobodna wymiana perspektyw i wspólna analiza dowolnego zagadnienia.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">⚔️</div>
+          <h3 class="font-bold text-white text-sm">Debata</h3>
+          <p class="mt-1 text-xs text-gray-400">Agenci bronią przeciwnych stanowisk, a niezależny Sędzia AI ocenia argumenty.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🧠</div>
+          <h3 class="font-bold text-white text-sm">Burza mózgów</h3>
+          <p class="mt-1 text-xs text-gray-400">Generowanie kreatywnych koncepcji, nazw i strategii bez wczesnej cenzury.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">📚</div>
+          <h3 class="font-bold text-white text-sm">Studio pisarskie</h3>
+          <p class="mt-1 text-xs text-gray-400">Pisarz, Redaktor i Krytyk tworzą rozdziały z zachowaniem spójności fabuły.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">💻</div>
+          <h3 class="font-bold text-white text-sm">Programowanie</h3>
+          <p class="mt-1 text-xs text-gray-400">Jeden model pisze kod, drugi szuka błędów i luk bezpieczeństwa w pętli.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🔍</div>
+          <h3 class="font-bold text-white text-sm">Weryfikacja</h3>
+          <p class="mt-1 text-xs text-gray-400">Krzyżowe sprawdzanie faktów, logiki oraz wykrywanie halucynacji modeli.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🎭</div>
+          <h3 class="font-bold text-white text-sm">Symulacja RPG</h3>
+          <p class="mt-1 text-xs text-gray-400">Odgrywanie postaci z ukrytymi motywacjami, negocjacje i zagadki kryminalne.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🏆</div>
+          <h3 class="font-bold text-white text-sm">Konkurs</h3>
+          <p class="mt-1 text-xs text-gray-400">Niezależne rozwiązania problemu oceniane w ślepym teście przez zespół.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🔄</div>
+          <h3 class="font-bold text-white text-sm">Samodoskonalenie</h3>
+          <p class="mt-1 text-xs text-gray-400">Iteracyjne szlifowanie dokumentu aż do osiągnięcia progu jakości np. 9/10.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🎛️</div>
+          <h3 class="font-bold text-white text-sm">Tryb Własny</h3>
+          <p class="mt-1 text-xs text-gray-400">Pełna kontrola nad kolejnością tur, systemem głosowania i warunkiem stopu.</p>
+        </div>
+      </div>
+
+      <!-- Dwie kolumny: Tryb Niezależnego Myślenia + 4 Warstwy Pamięci -->
+      <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <!-- Tryb Niezależnego Myślenia -->
+        <div class="rounded-3xl border border-indigo-500/30 bg-[#111827] p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-indigo-500/15 px-3 py-1 font-mono text-xs font-semibold text-indigo-300">
+            🧠 Antidotum na efekt echa
+          </div>
+          <h3 class="mt-3 text-xl sm:text-2xl font-bold text-white">Tryb Niezależnego Myślenia (5 faz)</h3>
+          <p class="mt-2 text-sm text-gray-400">
+            Zamiast pozwalać, by drugi model bezkrytycznie zgadzał się z pierwszym, silnik izoluje pierwszą rundę, a następnie prowadzi zespół przez ustrukturyzowany cykl:
+          </p>
+          <div class="mt-6 space-y-3">
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600 font-mono text-xs font-bold text-white">1</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Niezależne rozwiązania</strong> — każdy agent tworzy propozycję bez podglądu innych.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/80 font-mono text-xs font-bold text-white">2</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Wzajemna krytyka</strong> — ujawnienie stanowisk i szukanie słabych punktów.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/60 font-mono text-xs font-bold text-white">3</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Obrona argumentów</strong> — odpowiedź na zarzuty lub uznanie racji oponenta.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-purple-600/80 font-mono text-xs font-bold text-white">4</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Synteza i poprawki</strong> — połączenie najlepszych elementów w jeden artefakt.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 font-mono text-xs font-bold text-white">5</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Głosowanie i werdykt</strong> — większość, jednomyślność lub zdanie odrębne.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Warstwy Pamięci -->
+        <div class="rounded-3xl border border-emerald-500/30 bg-[#111827] p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+            🗄️ Architektura Kontekstu 8192+
+          </div>
+          <h3 class="mt-3 text-xl sm:text-2xl font-bold text-white">4-warstwowy System Pamięci</h3>
+          <p class="mt-2 text-sm text-gray-400">
+            Inteligentne budżetowanie okna kontekstowego z uwzględnieniem specyfiki języka polskiego oraz automatyczną kompresją starszych rund w bazie Room/SQLite.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-indigo-400">WARSTWA 1</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Bieżąca</h4>
+              <p class="mt-1 text-xs text-gray-400">Ostatnie wypowiedzi w oknie kontekstowym z zachowaniem ról i autorów.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-indigo-400">WARSTWA 2</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Wspólna</h4>
+              <p class="mt-1 text-xs text-gray-400">Ustalenia zespołu, fakty i automatyczne streszczenie wcześniejszych rund.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">WARSTWA 3</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Prywatna</h4>
+              <p class="mt-1 text-xs text-gray-400">Ukryte cele i szepty szyfrowane kluczem sprzętowym Android Keystore.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-purple-400">WARSTWA 4</span>
+                <span class="rounded bg-indigo-500/15 px-2 py-0.5 font-mono text-[10px] text-indigo-300">V2.0 RAG</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Długoterminowa</h4>
+              <p class="mt-1 text-xs text-gray-400">Lokalne indeksowanie plików PDF, TXT, DOCX, JSON i ewoluujące osobowości.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 4: Inteligentny Menedżer Modeli i Optymalizacja Sprzętowa -->
+  <section id="sprzet" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <!-- Opis funkcji sprzętowych -->
+        <div class="lg:col-span-5 space-y-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Inżynieria Android ARM64</span>
+          <h2 class="text-3xl font-bold text-white sm:text-4xl">Inteligentny Menedżer Modeli i Ochrona Termiczna</h2>
+          <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
+            Uruchamianie modeli językowych na smartfonie wymaga precyzyjnej kontroli nad pamięcią RAM, temperaturą SoC i rdzeniami CPU. MindRoom AI analizuje sprzęt przed pobraniem pliku GGUF z Hugging Face.
+          </p>
+
+          <ul class="space-y-3 text-sm text-gray-300">
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>1 Model = Wielu Agentów:</strong> Pięciu agentów może współdzielić jeden plik GGUF w RAM-ie z całkowitą izolacją KV-cache między turami.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>Filtr trybu &lt;think&gt; w Qwen3:</strong> Automatyczna kontrola bloków rozumowania (<span class="font-mono text-xs text-indigo-300">ReplyGuard</span>), aby modele nie zużywały limitu tokenów na wewnętrzny monolog.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>Strażnik Termiczny Snapdragon:</strong> Dobór 4–5 wydajnych rdzeni (Cortex-X3/A715) z pominięciem energooszczędnych A510 oraz przerwy chłodzące przy wzroście temperatury.</span>
+            </li>
+          </ul>
+        </div>
+            <!-- Interaktywny Symulator Menedżera Modeli -->
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl border border-gray-800 bg-[#111827] p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col justify-between gap-4 border-b border-gray-800 pb-4 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="font-bold text-white text-base">Symulator Analizatora Urządzenia</h3>
+                <p class="text-xs text-gray-400">Wybierz ilość pamięci RAM telefonu, aby sprawdzić prognozę działania modeli GGUF</p>
+              </div>
+              <select id="device-selector" onchange="updateDeviceSimulation()" class="rounded-xl border border-indigo-500/40 bg-[#090D16] px-3.5 py-2 font-mono text-xs text-white focus:outline-none">
+                <option value="6">6 GB RAM (Średnia półka)</option>
+                <option value="8">8 GB RAM (Standardowy smartfon)</option>
+                <option value="12" selected>12 GB RAM (Flagowiec)</option>
+                <option value="16">16 GB RAM (Pro / Ultra)</option>
+              </select>
+            </div>
+
+            <!-- Pasek dostępnego RAM -->
+            <div class="mt-4 rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-gray-400">Bezpieczny budżet RAM dla <span class="font-mono text-gray-200">llama.cpp</span> (po odjęciu systemu):</span>
+                <span id="ram-budget-text" class="font-mono font-bold text-emerald-400">7.2 GB / 12.0 GB</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-gray-800">
+                <div id="ram-budget-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width: 60%;"></div>
+              </div>
+            </div>
+
+            <!-- Lista modeli z dynamiczną oceną -->
+            <div id="models-list" class="mt-4 space-y-3">
+              <!-- Wypełniane dynamicznie przez JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 5: Architektura Techniczna i Roadmapa -->
+  <section id="architektura" class="border-t border-gray-800/80 bg-[#0B101D] py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Pod maską TeamAI</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Architektura Natywna i Roadmapa Rozwoju</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Bezpieczna granica JNI z rejestrem uchwytów RAII, jednowątkową kolejką wykonawczą i atomowym anulowaniem generowania.
+        </p>
+      </div>
+
+      <!-- Wizualny Diagram Architektury -->
+      <div class="rounded-3xl border border-gray-800 bg-[#111827] p-6 sm:p-8 mb-16">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-5 items-center">
+          <!-- Warstwa 1 -->
+          <div class="rounded-2xl border border-indigo-500/40 bg-[#090D16] p-4 text-center">
+            <div class="font-mono text-[11px] text-indigo-400">UI / MVVM</div>
+            <div class="mt-1 font-bold text-white text-sm">Jetpack Compose</div>
+            <div class="mt-1 text-[11px] text-gray-400">Responsywny układ na każdy ekran</div>
+          </div>
+
+          <div class="hidden md:flex justify-center text-indigo-400 font-mono text-lg">→</div>
+
+          <!-- Warstwa 2 -->
+          <div class="rounded-2xl border border-purple-500/40 bg-[#090D16] p-4 text-center">
+            <div class="font-mono text-[11px] text-purple-400">ORKIESTRACJA</div>
+            <div class="mt-1 font-bold text-white text-sm">SessionController</div>
+            <div class="mt-1 text-[11px] text-gray-400">Single-Thread Queue + AtomicBoolean</div>
+          </div>
+
+          <div class="hidden md:flex justify-center text-indigo-400 font-mono text-lg">→</div>
+
+          <!-- Warstwa 3 (Rozgałęzienie) -->
+          <div class="space-y-3">
+            <div class="rounded-2xl border border-emerald-500/40 bg-[#090D16] p-3.5 text-center">
+              <div class="font-mono text-[11px] text-emerald-400">C++ / JNI / NDK</div>
+              <div class="mt-0.5 font-bold text-white text-sm">llama.cpp (b6000)</div>
+              <div class="mt-0.5 text-[11px] text-gray-400">ARM64 • CPU / Vulkan • RAII</div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/40 bg-[#090D16] p-3.5 text-center">
+              <div class="font-mono text-[11px] text-amber-400">PERSISTENCE</div>
+              <div class="mt-0.5 font-bold text-white text-sm">Room / SQLite</div>
+              <div class="mt-0.5 text-[11px] text-gray-400">OkHttp • AES-256 Keystore</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Kamienie Milowe Roadmapy -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="relative rounded-2xl border border-emerald-500/50 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400">V1.0 • W BUDOWIE</span>
+            <span class="text-emerald-400 text-sm">●</span>
+          </div>
+          <h3 class="font-bold text-white text-base">MVP Offline & Ukryte Cele</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Lokalny silnik <span class="font-mono text-gray-300">llama.cpp</span>, rozdzielenie Model/Agent, Szybki Temat, Szept na ucho, ukryte cele i zapis w Room/SQLite.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-indigo-500/20 px-2.5 py-1 font-mono text-xs font-bold text-indigo-300">V1.5 • PLANOWANE</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Pro-Workspace & API</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Tryb Niezależnego Myślenia (5 faz), Dynamiczna Tablica Artefaktów, system głosowania oraz tryb hybrydowy z Gemini, OpenAI i OpenRouter.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-purple-500/20 px-2.5 py-1 font-mono text-xs font-bold text-purple-300">V2.0 • PLANOWANE</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Pamięć RAG & Laboratorium</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Załączniki PDF/TXT/DOCX/JSON z lokalnym wyszukiwaniem, ewoluujące osobowości agentów oraz Laboratorium Modeli ze ślepymi testami.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-amber-500/20 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">V3.0 • WIZJA</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Głos TTS & Ekosystem JSON</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Synteza mowy z osobnym głosem dla każdego agenta (tryb słuchowiska/podcastu), narzędzia zewnętrzne oraz eksport gotowych zespołów w JSON.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 6: Cennik Freemium -->
+  <section id="cennik" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">Przejrzysty Model</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Zacznij za darmo. Offline bez limitów.</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Nie pobieramy prowizji za tokeny generowane na Twoim telefonie ani za Twoje własne klucze API.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <!-- Plan Darmowy -->
+        <div class="flex flex-col justify-between rounded-3xl border border-gray-800 bg-[#111827] p-7 sm:p-8">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-white">Starter (Darmowy)</h3>
+              <span class="rounded-full bg-gray-800 px-3 py-1 font-mono text-xs text-gray-300">Local-First</span>
+            </div>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">0 zł</span>
+              <span class="text-sm text-gray-400">/ na zawsze</span>
+            </div>
+            <p class="mt-3 text-xs sm:text-sm text-gray-400">
+              Idealny do przetestowania lokalnych modeli AI i prowadzenia dyskusji dwóch agentów na smartfonie.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-gray-300">
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Pobieranie modeli z Hugging Face bez limitu</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Praca 100% offline na urządzeniu</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Podłączenie własnych kluczy API (Gemini, OpenAI)</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Do <strong>2 agentów</strong> w jednym pokoju</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Do <strong>5 zapisanych projektów</strong> i pamięć podstawowa</li>
+            </ul>
+          </div>
+
+          <a href="#symulator" class="mt-8 block w-full rounded-xl border border-gray-700 bg-gray-800/80 py-3 text-center text-sm font-semibold text-white hover:bg-gray-700 transition-colors">
+            Wypróbuj w symulatorze
+          </a>
+        </div>
+
+        <!-- Plan PRO -->
+        <div class="relative flex flex-col justify-between rounded-3xl border-2 border-indigo-500 bg-[#111827] p-7 sm:p-8 shadow-2xl shadow-indigo-600/15">
+          <div class="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-3.5 py-1 font-mono text-xs font-bold text-white shadow-lg">
+            PEŁNA MOC ZESPOŁU
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-white">MindRoom PRO</h3>
+            </div>
+            <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-4xl font-extrabold text-white">9,99 zł</span>
+              <span class="text-sm text-gray-400">/ mies. lub <strong>79,99 zł / rok</strong></span>
+            </div>
+            <div class="mt-1.5 inline-block rounded-lg bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-400">
+              Opcja Lifetime: 149,99 zł jednorazowo za funkcje lokalne PRO
+            </div>
+
+            <ul class="mt-6 space-y-3 text-sm text-gray-200">
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Wszystko z planu Darmowego</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Do <strong>10 agentów AI</strong> w jednym pokoju dyskusyjnym</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> <strong>Nielimitowana liczba projektów</strong> i historii wersji</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Zaawansowana pamięć długoterminowa (RAG na plikach)</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Rozmowy głosowe (TTS z wieloma głosami) i tryb podcastu</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Wizualny kreator przepływów i automatyzacja rund</li>
+            </ul>
+          </div>
+
+          <button onclick="showToast('Wersja PRO zostanie odblokowana wraz z premierą V1.0 w Google Play!')" class="mt-8 w-full rounded-xl bg-indigo-600 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all">
+            Dołącz do wczesnych testów V1.0
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 7: Stopka z możliwością skopiowania przykładowej konfiguracji JSON -->
+  <footer class="border-t border-gray-800 bg-[#070A12] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white text-sm">M</div>
+            <span class="text-lg font-bold text-white">MindRoom <span class="text-indigo-400">AI</span></span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Jeden pokój. Wiele umysłów. Nieskończone możliwości. Projekt wieloagentowego środowiska AI na Androida opartego na silniku natywnym <span class="font-mono text-gray-300">TeamAI / llama.cpp</span>.
+          </p>
+          <p class="font-mono text-xs text-gray-500">
+            © 2026 MindRoom AI & TeamAI Engine. Zaprojektowane z myślą o prywatności offline i składanych ekranach.
+          </p>
+        </div>
+
+        <!-- Podgląd i kopiowanie konfiguracji JSON zespołu -->
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-gray-300">📋 Szablon eksportu zespołu (mindroom_team_v1.json)</span>
+              <button onclick="copyTeamJson()" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 px-3 py-1 font-mono text-xs font-medium text-indigo-300 hover:bg-indigo-600/30 transition-colors">
+                <span>Kopiuj JSON</span>
+              </button>
+            </div>
+            <pre id="team-json-code" class="overflow-x-auto rounded-xl bg-[#090D16] p-3 font-mono text-[11px] text-emerald-300 leading-relaxed">{
+  "schema": "mindroom.team.v1",
+  "room_name": "Studio Pisarskie — Projekt PAMIĘĆ",
+  "mode": "INDEPENDENT_THINKING_5_PHASE",
+  "shared_model_gguf": "Qwen3-4B-Instruct-Q4_K_M.gguf",
+  "agents": [
+    { "seat": 0, "name": "Adam", "role": "Pisarz", "temp": 0.85, "secret_goal": "Wprowadź wątek tajemniczego nagrania głosu." },
+    { "seat": 1, "name": "Anna", "role": "Redaktor", "temp": 0.45, "secret_goal": "Pilnuj spójności psychologicznej i tnij klisze." }
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Logika JavaScript Symulatora, Kalkulatora RAM i Interakcji -->
+  <script>
+    // Obsługa mobilnego menu
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Funkcja wyświetlania powiadomień (bez alert())
+    let toastTimeout;
+    function showToast(msg, isSuccess = true) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      icon.textContent = isSuccess ? '✓' : '⚡';
+      icon.className = isSuccess ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Kopiowanie JSON do schowka (kompatybilne z iFrame)
+    function copyTeamJson() {
+      const codeText = document.getElementById('team-json-code').innerText;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = codeText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Konfiguracja zespołu JSON skopiowana do schowka!');
+      } catch (err) {
+        showToast('Nie udało się skopiować konfiguracji.', false);
       }
+      document.body.removeChild(tempArea);
+    }
 
-      function appendArtifact(label, text) {
-        const div = document.createElement("div");
-        div.className = "artifact-item";
-        div.innerHTML = `
-          <div class="artifact-label">${label}</div>
-          <div></div>
-        `;
-        div.lastElementChild.textContent=text;boardContent.appendChild(div);
-        boardContent.scrollTop=boardContent.scrollHeight;
-        boardGen.textContent = "Wpisy: "+boardContent.childElementCount;
+    // Dane scenariuszy symulatora Okrągłego Stołu
+    const scenarios = {
+      memory: {
+        topic: 'Napiszcie pierwszy rozdział thrillera psychologicznego „PAMIĘĆ”.',
+        modelInfo: 'Qwen3-4B-Q4_K_M.gguf',
+        tps: '24.8',
+        pss: '3.8 GB',
+        artifactTitle: '📄 Szkic Rozdziału 1 — „PAMIĘĆ” (Markdown)',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Pisarz', engine: 'Qwen3 4B', color: 'indigo', secret: 'Buduj klaustrofobiczny klimat szpitalnego archiwum.' },
+          { id: 'anna', name: 'Anna', role: 'Redaktor', engine: 'Bielik 4.5B', color: 'emerald', secret: 'Eliminuj oklepane motywy amnezji; szukaj konkretu.' },
+          { id: 'marek', name: 'Marek', role: 'Krytyk', engine: 'Gemma 4B', color: 'amber', secret: 'Podważaj wiarygodność wspomnień głównego bohatera.' },
+          { id: 'ewa', name: 'Ewa', role: 'Koordynator', engine: 'Llama 3.2', color: 'purple', secret: 'Pilnuj limitu 3 stron i spójności osi czasu.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Proponuję rozpocząć sceną w zamkniętym archiwum kliniki, gdzie bohater odzyskuje świadomość przy włączonym dyktafonie.' },
+          { agentId: 'anna', text: 'Dobry punkt wyjścia, ale uniknijmy klasycznej utraty pamięci. Niech pamięta całe swoje życie — z wyjątkiem twarzy własnej córki.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'A gdyby córka nigdy nie istniała, a ktoś celowo wszczepił mu fałszywe wspomnienia jako test nowego protokołu?',
+            artifact: '### Rozdział 1: Archiwum Ciszy\n\nŚwiatło jarzeniówki buczało jednostajnie nad stalowym stołem. Daniel pamiętał datę swoich urodzin, zapach deszczu w Gdańsku i kod do sejfu — ale na zdjęciu w jego portfelu dziewczynka miała rozmazaną twarz.\n\n*[Wątek dodany: Hipoteza wszczepionych wspomnień]*',
+            memory: ['Bohater: Daniel, pełna pamięć poza córką', 'Miejsce akcji: Zamknięte archiwum kliniki', 'Zwrot: Córka może być fałszywym wspomnieniem']
+          },
+          {
+            agentId: 'ewa',
+            text: 'Świetna synteza. Adam, rozwiń teraz moment odsłuchania nagrania na dyktafonie — niech głos na taśmie należy do samego Daniela.',
+            artifact: '### Rozdział 1: Archiwum Ciszy (v0.2)\n\nŚwiatło jarzeniówki buczało jednostajnie nad stalowym stołem. Daniel wcisnął przycisk PLAY. Z głośnika popłynął jego własny, ochrypły głos: *„Jeśli tego słuchasz, protokół zadziałał. Nie szukaj Mai. Ona nigdy się nie urodziła.”*',
+            memory: ['Bohater: Daniel, pełna pamięć poza córką', 'Dowód: Nagranie własnego głosu ostrzegające przed szukaniem Mai', 'Status: Zatwierdzone przez Koordynatora (4/4)']
+          },
+          {
+            agentId: 'anna',
+            text: 'Poprawka redakcyjna: skróćmy opis jarzeniówki, a wzmocnijmy reakcję fizyczną na dźwięk własnego głosu z przeszłości. Gotowe do głosowania.',
+            artifact: '### Rozdział 1: Archiwum Ciszy (Wersja Finalna)\n\nChłód stalowego blatu parzył dłonie. Daniel wcisnął PLAY. Z głośnika popłynął jego własny głos: *„Nie szukaj Mai. Nigdy jej nie było.”*\n\nW kieszeni fartucha znalazł klucz z wygrawerowanym numerem 404.',
+            memory: ['Rozdział 1 ukończony i zredagowany', 'Nowy rekwizyt: Klucz do sali 404', 'Głosowanie: Jednomyślność (4/4)']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Na korytarzu rozlega się alarm przeciwpożarowy, a drzwi archiwum zostają automatycznie zaryglowane od zewnątrz!',
+          '⚡ ZWROT AKCJI: Daniel zauważa na swoim nadgarstku świeży tatuaż z datą jutrzejszego dnia.'
+        ]
+      },
+      negotiation: {
+        topic: 'Negocjacje zakupu licencji na silnik analizy danych dla startupu.',
+        modelInfo: 'Qwen3-1.7B-Q8_0.gguf',
+        tps: '36.2',
+        pss: '2.9 GB',
+        artifactTitle: '📊 Tabela Warunków Kontraktu (Live)',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Sprzedawca', engine: 'Qwen3 4B', color: 'indigo', secret: 'UKRYTY CEL: Nie zejdź poniżej 5000 zł, ale możesz dorzucić wsparcie.' },
+          { id: 'anna', name: 'Anna', role: 'Kupująca', engine: 'Bielik 4.5B', color: 'emerald', secret: 'UKRYTY CEL: Maksymalny budżet to 4000 zł, chyba że płatność będzie w 2 ratach.' },
+          { id: 'marek', name: 'Marek', role: 'Pośrednik', engine: 'Gemma 4B', color: 'amber', secret: 'UKRYTY CEL: Doprowadź do ugody w maks. 4 rundach (prowizja 10%).' },
+          { id: 'ewa', name: 'Ewa', role: 'Analityk', engine: 'Llama 3.2', color: 'purple', secret: 'UKRYTY CEL: Wypunktuj ukryte ryzyka prawne po obu stronach.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Oferujemy pełną licencję komercyjną z kodem źródłowym za 6 500 zł netto. To ułamek kosztu budowy takiego modułu od zera.' },
+          { agentId: 'anna', text: 'Jako młody startup dysponujemy obecnie budżetem na poziomie 3 500 zł. Przy tej cenie możemy podpisać umowę jeszcze dziś.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'Rozbieżność wynosi 3 000 zł, ale obie strony chcą szybkiego zamknięcia. Adamie, jaka jest Twoja cena przy płatności z góry, a jak rozłożymy płatność na transze?',
+            artifact: '• Oferta wyjściowa Sprzedawcy: 6 500 zł\n• Kontroferta Kupującej: 3 500 zł\n• Luka negocjacyjna: 3 000 zł\n• Propozycja mediatora: Podział na transze lub ograniczenie pola eksploatacji',
+            memory: ['Rozbieżność cenowa: 3000 zł', 'Priorytet Anny: Ochrona płynności finansowej startupu']
+          },
+          {
+            agentId: 'adam',
+            text: 'Biorąc pod uwagę potencjał wdrożenia, mogę zejść do 5 200 zł, dorzucając w cenie 3 miesiące priorytetowego wsparcia technicznego.',
+            artifact: '• Nowa oferta Adama: 5 200 zł + 3 mies. wsparcia\n• Stanowisko Anny: Oczekiwanie na odpowiedź\n• Szansa na porozumienie: 65%',
+            memory: ['Adam obniżył cenę do 5200 zł', 'Dodano wartość pozacenową: 3 mies. wsparcia']
+          },
+          {
+            agentId: 'anna',
+            text: 'Doceniam pakiet wsparcia. Możemy zamknąć temat na kwocie 4 800 zł, płatnej w dwóch równych ratach po 2 400 zł w odstępie 30 dni.',
+            artifact: '✅ PROJEKT UGODY:\n• Kwota końcowa: 4 800 zł netto\n• Harmonogram: 2 x 2 400 zł (30 dni)\n• Bonus: 3 mies. wsparcia technicznego',
+            memory: ['Kompromis wypracowany przez raty', 'Obie strony chronią swoje kluczowe ograniczenia']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Na rynku pojawia się konkurencyjna biblioteka open-source z podstawową wersją tej samej funkcji!',
+          '⚡ ZWROT AKCJI: Inwestor Anny warunkuje wypłatę kolejnej transzy podpisaniem umowy licencyjnej do końca dnia.'
+        ]
+      },
+      debate: {
+        topic: 'Czy lokalne modele AI na smartfonach zastąpią większość codziennych zapytań do chmury?',
+        modelInfo: 'Bielik-4.5B-Q4_K_M.gguf',
+        tps: '22.4',
+        pss: '4.1 GB',
+        artifactTitle: '⚖️ Tablica Argumentów i Konsensusu',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Optymista', engine: 'Bielik 4.5B', color: 'emerald', secret: 'Podkreślaj prywatność offline, brak opóźnień sieci i zerowy koszt tokenów.' },
+          { id: 'anna', name: 'Anna', role: 'Sceptyk', engine: 'Qwen3 4B', color: 'amber', secret: 'Wypunktuj zużycie baterii, nagrzewanie SoC i ograniczone okno kontekstu.' },
+          { id: 'marek', name: 'Marek', role: 'Pragmatyk', engine: 'Gemma 3 4B', color: 'indigo', secret: 'Zaproponuj architekturę hybrydową: rutyna offline, ciężka analityka w API.' },
+          { id: 'ewa', name: 'Ewa', role: 'Sędzia AI', engine: 'Llama 3.2 3B', color: 'purple', secret: 'Oceń merytoryczność argumentów i sformułuj obiektywny werdykt.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Modele 3B–4B uruchomione lokalnie przez llama.cpp dają pełną prywatność — notatki, szkice i dane firmowe nigdy nie opuszczają pamięci telefonu.' },
+          { agentId: 'anna', text: 'Prywatność to duży atut, ale wielogodzinna praca na CPU obniża taktowanie procesora i zużywa baterię znacznie szybciej niż zapytanie sieciowe.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'Rozwiązaniem nie jest wybór „albo-albo”, lecz tryb hybrydowy: szybkie iteracje i tajne instrukcje działają lokalnie, a głęboką syntezę można przekierować do API.',
+            artifact: '• Argument ZA (Offline): 100% prywatności, brak opłat za tokeny, działanie bez zasięgu.\n• Argument PRZECIW: Zużycie energii i RAM przy dużych modelach.\n• Rekomendacja: Tryb hybrydowy (Local + Cloud API).',
+            memory: ['Zidentyfikowano główne atuty i ograniczenia', 'Pragmatyk proponuje model hybrydowy']
+          },
+          {
+            agentId: 'ewa',
+            text: 'Werdykt końcowy: Modele lokalne przejmą 70–80% codziennych zadań prywatnych i twórczych, podczas gdy chmura pozostanie wsparciem dla zadań wymagających ogromnej bazy wiedzy.',
+            artifact: '✅ WERDYKT SĘDZIEGO AI:\n1. Codzienna praca i prywatność → Modele lokalne GGUF.\n2. Złożone projekty wielodokumentowe → Wsparcie hybrydowe.\n3. Zgoda zespołu: 4/4.',
+            memory: ['Debata zakończona wypracowaniem kompromisu', 'Zapisano podsumowanie w bazie projektu']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Użytkownik przełącza telefon w tryb samolotowy — dostęp do zewnętrznego API zostaje odcięty!',
+          '⚡ ZWROT AKCJI: Poziom baterii spada do 15% — Strażnik Termiczny redukuje liczbę wątków CPU do 3.'
+        ]
       }
+    };
 
-      // Event Listeners
-      document.getElementById("scenarioList").addEventListener("click", function (e) {
-        const btn = e.target.closest(".scenario-btn");
-        if (btn && btn.dataset.scenario!==currentScenarioKey) renderScenario(btn.dataset.scenario);
-      });
+    let currentScenarioKey = 'negotiation';
+    let currentTurnIndex = 0;
+    let roundNumber = 1;
+    let autoPlayInterval = null;
+    let messagesState = [];
 
-      toggleSecretsBtn.addEventListener("click", function () {
-        showSecrets = !showSecrets;
-        pressed(toggleSecretsBtn,showSecrets);
-        toggleSecretsBtn.textContent = showSecrets ? "🙈 Ukryj tajne cele" : "👁️ Pokaż ukryte cele";
-        document.querySelectorAll(".agent-secret").forEach(el => {
-          el.classList.toggle("visible", showSecrets);
+    function switchMobilePane(pane) {
+      const chatPane = document.getElementById('pane-chat');
+      const boardPane = document.getElementById('pane-board');
+      const tabChat = document.getElementById('tab-mobile-chat');
+      const tabBoard = document.getElementById('tab-mobile-board');
+
+      if (pane === 'chat') {
+        chatPane.classList.remove('hidden');
+        boardPane.classList.add('hidden');
+        tabChat.className = 'rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all';
+        tabBoard.className = 'rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all';
+      } else {
+        chatPane.classList.add('hidden');
+        boardPane.classList.remove('hidden');
+        boardPane.classList.add('flex');
+        tabBoard.className = 'rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all';
+        tabChat.className = 'rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all';
+      }
+    }
+
+    function sendWhisper() {
+      const input = document.getElementById('whisper-input');
+      const targetId = document.getElementById('whisper-target').value;
+      const whisperText = input.value.trim();
+      const scen = scenarios[currentScenarioKey];
+      const agent = scen.agents.find(a => a.id === targetId) || scen.agents[0];
+
+      const effectiveInstruction = whisperText || 'Zmień całkowicie perspektywę i zakwestionuj główny pomysł!';
+      input.value = '';
+
+      showToast(`Wysłano zaszyfrowany szept (WHISPER) do: ${agent.name}`);
+
+      setTimeout(() => {
+        messagesState.push({
+          agentId: agent.id,
+          whisperNote: true,
+          text: `Po głębszym zastanowieniu muszę wtrącić nową myśl: ${effectiveInstruction} — to całkowicie zmienia układ sił w naszej dotychczasowej koncepcji.`
         });
-      });
+        updateMemoryList([
+          `Nowy zwrot wprowadzony przez: ${agent.name}`,
+          `Zaktualizowano priorytety w pamięci wspólnej (seq: ${messagesState.length})`
+        ]);
+        renderMessages();
+      }, 450);
+    }
 
-      resetSimBtn.addEventListener("click", function () {
-        renderScenario(currentScenarioKey);
-        showToast("Zresetowano sesję Okrągłego Stołu");
-      });
+    function triggerPlotTwist() {
+      const scen = scenarios[currentScenarioKey];
+      const twist = scen.twists[Math.floor(Math.random() * scen.twists.length)];
+      messagesState.push({ isSystem: true, text: twist });
+      document.getElementById('loop-status').textContent = 'Nowość: 99% (Impuls)';
+      renderMessages();
+      showToast('Wrzucono zwrot akcji do pokoju!', false);
+    }
 
-      tensionSlider.addEventListener("input", function () {
-        const val = Number(tensionSlider.value); $("manual").hidden=true;
-        tensionLabel.textContent = val === 1 ? "Konsensus" : val === 2 ? "Średni" : "Ostry spór";
-      });
+    function updateConflictLabel(val) {
+      const label = document.getElementById('conflict-label');
+      if (val < 30) label.textContent = `Pełna zgoda (${val}%)`;
+      else if (val <= 70) label.textContent = `Zbalansowany (${val}%)`;
+      else label.textContent = `Ostry spór (${val}%)`;
+    }
 
-      whisperForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const txt = whisperInput.value.trim();
-        if(done||pendingWhisper)return;
-        if(!txt){whisperInput.focus();showToast('Wpisz wskazówkę.');return;}
-        tabChatBtn.click();
-        const sc = SCENARIOS[currentScenarioKey];
-        const targetAgent = sc.agents.find(a => a.id === whisperTarget.value) || sc.agents[0];
-        pendingWhisper = { agent: targetAgent, text: txt };
-        appendMessage(
-          `🤫 Szept → ${targetAgent.name}`,
-          "#c084fc",
-          "Wskazówka w demo",
-          `„${txt}”`,
-          "whisper"
-        );
-        whisperInput.value = "";
-        progress();
-      });
-
-      nextTurnBtn.addEventListener("click", function () {
-        const sc = SCENARIOS[currentScenarioKey];
-        const tension = Number(tensionSlider.value);
-        if(done){renderScenario(currentScenarioKey);return}
-        tabChatBtn.click();
-        if(!pendingWhisper && turnIndex===sc.turns.length){
-          const summary=sc.turns[turnIndex-1].artifact.text+(events.length?'\\nDo uwzględnienia: '+events.join(' • '):'');
-          appendMessage('Podsumowanie','#6ee7b7','Finał',summary);
-          appendArtifact('PODSUMOWANIE',summary);done=true;progress();return;
-        }
-        const turnNumber=++count;
-
-        if (pendingWhisper) {
-          const ag = pendingWhisper.agent;
-          const prefix = tension === 3
-            ? "Stanowczo zmieniam nasze stanowisko! "
-            : "Uwzględniając nowe wytyczne: ";
-          appendMessage(
-            ag.name,
-            ag.color,
-            `Tura ${turnNumber} • ${ag.model}`,
-            `${prefix}Musimy natychmiast włączyć do ustaleń kwestię: „${pendingWhisper.text}”. Bez tego nie zamkniemy tej rundy.`
-          );
-          appendArtifact("AKTUALIZACJA PO SZEPCIE", `${ag.name} wprowadził priorytet: „${pendingWhisper.text}”.`);
-          events.push(ag.name+' — '+pendingWhisper.text);pendingWhisper=null;progress();
-          return;
-        }
-
-        if (turnIndex < sc.turns.length) {
-          const t = sc.turns[turnIndex];
-          let body = t.text;
-          if (tension === 3) {
-            body = "Nie zgadzam się na półśrodki! " + body;
-          } else if (tension === 1) {
-            body = "Szukając wspólnego gruntu: " + body;
-          }
-          appendMessage(t.author, t.color, `Tura ${turnNumber} • ${t.model}`, body);
-          if (t.artifact) {
-            appendArtifact(t.artifact.label, t.artifact.text);
-          }
-          turnIndex++;progress();
-        }
-      });
-      const responses={
-        negocjacje:['Zacznijmy od pilotażu i osobno ustalmy kryteria odbioru.','Porównajmy koszt obu ofert po doliczeniu obsługi danych.'],
-        pisarskie:['Bohater rezygnuje z analizy i nagrywa ostatnią wiadomość.','Na obcym ekranie widzi własne imię. Kto wysłał zaproszenie?'],
-        debata:['W czasie awarii zadania trafiają do lokalnej kolejki.','Dla tych danych wyłączamy połączenia z usługą zewnętrzną.']
-      };
-      twistBtn.onclick=()=>{
-        const sc=SCENARIOS[currentScenarioKey];
-        if(done||twistIndex>=sc.twists.length)return;
-        tabChatBtn.click();
-        const twist=sc.twists[twistIndex].replace('ZWROT AKCJI: ','');
-        const response=responses[currentScenarioKey][twistIndex++];
-        appendMessage('Zwrot akcji','#fb7185','Zdarzenie '+twistIndex,twist,'twist');
-        appendMessage('Reakcja zespołu','#67e8f9','Scenariusz',response);
-        appendArtifact('ZWROT AKCJI',twist+' '+response);events.push(response);progress();
-      };
-      // Mobile Pane Switcher
-      tabChatBtn.addEventListener("click", function () {
-        simBody.classList.remove("show-board");
-        pressed(tabChatBtn,true);
-        pressed(tabBoardBtn,false);
-      });
-
-      tabBoardBtn.addEventListener("click", function () {
-        simBody.classList.add("show-board");
-        pressed(tabBoardBtn,true);
-        pressed(tabChatBtn,false);
-      });
-
-      // Przybliżone rozmiary w GB oraz budżet bufora dla 8192 tokenów.
-      const models={qwen3_1_7b:[1.83,.42],llama32_3b:[2.02,.48],qwen3_4b:[2.50,.55],gemma3_4b:[2.65,.58],bielik_4_5b:[2.85,.62]};
-      let ram=8;
-      const model=$('modelSelect'),ctx=$('ctx'),file=$('gguf');
-      const gb=v=>v.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' GB';
-      function updateCalculator(){
-        const [weights,base]=models[model.value];
-        const os=Math.min(4,ram*.3+1), kv=base*Number(ctx.value)/8192;
-        const used=os+weights+kv, free=ram-used;
-        const status=free<0?'Przekroczony budżet RAM':free<1.5?'Mały zapas pamięci':'Pozostaje zapas pamięci';
-        const color=free<0?'#fb7185':free<1.5?'#fbbf24':'#6ee7b7';
-        $('calcStatusTitle').textContent=status;
-        $('calcStatusTitle').style.color=$('metricSpeed').style.color=color;
-        $('calcRamSummary').textContent=gb(used)+' / '+ram+' GB';
-        for(const [k,v] of Object.entries({Os:os,Model:weights,Kv:kv})){
-          $('lbl'+k).textContent=gb(v);$('bar'+k).style.width=v/Math.max(used,ram)*100+'%';
-        }
-        $('calcAdvice').textContent=(free<1.5?'Rozważ mniejszy model lub krótszy kontekst. ':'')+
-          'To szacunek. Zakładamy rezerwę systemową 30% RAM + 1 GB (do 4 GB) i bufor '+gb(base)+' przy 8192 tokenach. Rzeczywiste zużycie zależy od modelu, aplikacji w tle i dodatkowych buforów silnika.';
-        $('metricSpeed').textContent=gb(free);
-        $('metricCtx').textContent=Number(ctx.value).toLocaleString('pl-PL');
-        $('metricThreads').textContent=Math.round(used/ram*100)+'%';
-        document.querySelectorAll('.ram-btn').forEach(b=>pressed(b,+b.dataset.ram===ram));
+    function toggleAutoPlay() {
+      const btn = document.getElementById('btn-autoplay');
+      if (autoPlayInterval) {
+        stopAutoPlay();
+      } else {
+        btn.textContent = '⏸️ Pauza';
+        btn.classList.add('border-emerald-500', 'text-emerald-300');
+        nextTurn();
+        autoPlayInterval = setInterval(nextTurn, 2600);
       }
-      const pills=$('ramPills');
-      [...pills.children].sort((a,b)=>a.dataset.ram-b.dataset.ram).forEach(b=>{
-        pills.append(b);b.onclick=()=>{ram=+b.dataset.ram;updateCalculator()};
-      });
-      model.onchange=ctx.onchange=updateCalculator;
-      file.onchange=()=>{
-        const f=file.files[0], opt=model.querySelector('[value=custom]');
-        if(!f||!f.name.toLowerCase().endsWith('.gguf')||!f.size){
-          opt.disabled=true;file.value='';$('fileStatus').textContent=f?'Wybierz niepusty plik .gguf.':'';
-          if(model.value==='custom')model.value='qwen3_4b';
-        }else{
-          models.custom=[f.size/1e9,.6]; opt.disabled=false;model.value='custom';
-          $('fileStatus').textContent=gb(f.size/1e9)+' • Rozmiar pliku bez sprawdzania zgodności.';
-        }
-        updateCalculator();
-      };
-      function template(){
-        const sc=SCENARIOS[currentScenarioKey];
-        return JSON.stringify({format:'mindroom-demo-1',scenario:currentScenarioKey,title:sc.title,tension:+tensionSlider.value,
-          agents:sc.agents.map(({name,role,model,secret})=>({name,role,model,hidden_goal:secret}))},null,2);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
       }
-      $('copyJsonBtn').onclick=async()=>{
-        const value=template(),area=$('manual');
-        try{await navigator.clipboard.writeText(value);area.hidden=true}
-        catch{
-          area.value=value;area.hidden=false;area.focus();area.select();
-          let ok=false;try{ok=document.execCommand('copy')}catch{}
-          if(!ok){showToast('Zaznaczony tekst możesz skopiować ręcznie.');return}
-          area.hidden=true;$('copyJsonBtn').focus();
-        }
-        showToast('Skopiowano konfigurację zespołu.');
-      };
-      $('download').onclick=()=>{
-        const a=document.createElement('a');
-        a.href=URL.createObjectURL(new Blob([template()],{type:'application/json'}));
-        a.download='MindRoom-'+currentScenarioKey+'.json';document.body.append(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      };
-      const menu=$('menu'),nav=$('nav');
-      function expand(on){nav.classList.toggle('expanded',on);menu.setAttribute('aria-expanded',String(on))}
-      menu.onclick=()=>expand(!nav.classList.contains('expanded'));
-      document.addEventListener('click',e=>{if(!menu.contains(e.target))expand(false)});
-      const modal=$('privacyModal'),close=$('closePrivacyBtn');
-      let opener;
-      function privacy(on){
-        modal.classList.toggle('open',on);
-        for(const el of document.querySelectorAll('header,main,footer'))el.inert=on;
-        document.body.style.overflowY=on?'hidden':'';
-        if(on){opener=document.activeElement;close.focus({preventScroll:true});modal.firstElementChild.scrollTop=0}
-        else opener?.focus();
+      const btn = document.getElementById('btn-autoplay');
+      if (btn) {
+        btn.textContent = '▶️ Auto';
+        btn.classList.remove('border-emerald-500', 'text-emerald-300');
       }
-      $('openPrivacyBtn').onclick=$('footerPrivacyBtn').onclick=()=>privacy(true);
-      close.onclick=()=>privacy(false);
-      modal.onclick=e=>{if(e.target===modal)privacy(false)};
-      document.addEventListener('keydown',e=>{
-        if(e.key==='Escape'){
-          if(modal.classList.contains('open'))privacy(false);
-          else if(nav.classList.contains('expanded')){expand(false);menu.focus()}
+    }
+
+    // Symulator Inteligentnego Menedżera Modeli (Sekcja 4)
+    const ggufCatalog = [
+      { name: 'Qwen3-1.7B-Instruct-Q8_0.gguf', size: '1.85 GB', ramReq: 2.9, langs: 'PL / EN / Multi' },
+      { name: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf', size: '2.02 GB', ramReq: 3.1, langs: 'EN / Multi' },
+      { name: 'Qwen3-4B-Instruct-Q4_K_M.gguf', size: '2.62 GB', ramReq: 3.9, langs: 'PL / EN / Multi' },
+      { name: 'Bielik-4.5B-v3.0-Instruct-Q4_K_M.gguf', size: '2.85 GB', ramReq: 4.2, langs: 'Polski (Natywny)' },
+      { name: 'Gemma-3-4B-it-Q4_K_M.gguf', size: '2.75 GB', ramReq: 4.1, langs: 'PL / EN / Multi' }
+    ];
+
+    function updateDeviceSimulation() {
+      const totalRam = parseInt(document.getElementById('device-selector').value, 10);
+      const safeBudget = +(totalRam * 0.58).toFixed(1);
+
+      document.getElementById('ram-budget-text').textContent = `${safeBudget} GB / ${totalRam}.0 GB`;
+      document.getElementById('ram-budget-bar').style.width = `${Math.min(100, (safeBudget / 16) * 100)}%`;
+
+      const listContainer = document.getElementById('models-list');
+      listContainer.innerHTML = ggufCatalog.map(model => {
+        let badge = '';
+        let borderClass = 'border-gray-800';
+        if (model.ramReq <= safeBudget * 0.85) {
+          badge = '<span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-400">🟢 Zalecany</span>';
+          borderClass = 'border-emerald-500/25';
+        } else if (model.ramReq <= safeBudget * 1.12) {
+          badge = '<span class="rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">🟡 Może działać wolno</span>';
+          borderClass = 'border-amber-500/25';
+        } else {
+          badge = '<span class="rounded-lg bg-rose-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-rose-400">🔴 Za duży (Ryzyko OOM)</span>';
+          borderClass = 'border-rose-500/25';
         }
-      });
-      renderScenario('negocjacje');updateCalculator();
-    })();
+
+        return `
+          <div class="flex flex-col justify-between gap-2 rounded-2xl border ${borderClass} bg-[#090D16] p-3.5 sm:flex-row sm:items-center">
+            <div>
+              <div class="font-mono text-xs sm:text-sm font-semibold text-white">${model.name}</div>
+              <div class="mt-1 flex flex-wrap gap-3 font-mono text-[11px] text-gray-400">
+                <span>Plik: ${model.size}</span>
+                <span>Szac. RAM (PSS): ~${model.ramReq} GB</span>
+                <span>Język: ${model.langs}</span>
+              </div>
+            </div>
+            <div class="shrink-0">${badge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Inicjalizacja po załadowaniu DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      selectScenario('negotiation');
+      updateDeviceSimulation();
+    });
   </script>
 </body>
 </html>
