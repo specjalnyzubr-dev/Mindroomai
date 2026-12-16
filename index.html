@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindRoom AI — Jeden pokój. Wiele umysłów. Nieskończone możliwości.</title>
+  <!-- Czcionki Inter oraz JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgDeep: '#090D16',
+            cardDark: '#111827',
+            cardElevated: '#161F33',
+            accentIndigo: '#6366F1',
+            accentEmerald: '#10B981',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090D16;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+    /* Subtelna siatka w tle Hero */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Niestandardowy pasek przewijania */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6366F1;
+    }
+    /* Styl suwaka temperatury sporu */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10B981 0%, #6366F1 50%, #EF4444 100%);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #F9FAFB;
+      border: 2px solid #6366F1;
+      margin-top: -6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.7);
+    }
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .msg-animate {
+      animation: fadeInSlide 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Pływające powiadomienie (Toast) zamiast alert() -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="flex items-center gap-3 rounded-xl border border-indigo-500/40 bg-[#111827]/95 px-4 py-3 text-sm text-gray-100 shadow-2xl backdrop-blur-md">
+      <span id="toast-icon" class="text-emerald-400">✓</span>
+      <span id="toast-message">Skopiowano do schowka</span>
+    </div>
+  </div>
+
+  <!-- Nawigacja -->
+  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#090D16]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25 transition-transform group-hover:scale-105">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-lg font-bold tracking-tight text-white">MindRoom <span class="text-indigo-400">AI</span></span>
+          <span class="block font-mono text-[11px] text-gray-400">TeamAI Engine v0.1.2</span>
+        </div>
+      </a>
+
+      <!-- Menu Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+        <a href="#symulator" class="hover:text-indigo-400 transition-colors">Okrągły Stół (Demo)</a>
+        <a href="#tryby" class="hover:text-indigo-400 transition-colors">Tryby i Pamięć</a>
+        <a href="#sprzet" class="hover:text-indigo-400 transition-colors">Menedżer Modeli</a>
+        <a href="#architektura" class="hover:text-indigo-400 transition-colors">Architektura</a>
+        <a href="#cennik" class="hover:text-indigo-400 transition-colors">Cennik</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#symulator" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all">
+          Uruchom Symulator
+        </a>
+        <!-- Przycisk menu mobilnego -->
+        <button id="mobile-menu-btn" aria-label="Menu" class="rounded-xl border border-gray-800 bg-gray-900/70 p-2 text-gray-300 md:hidden hover:text-white">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobilne rozwijane -->
+    <div id="mobile-menu" class="hidden border-t border-gray-800 bg-[#090D16] px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-medium text-gray-300">
+        <a href="#symulator" class="mobile-link py-1 hover:text-indigo-400">Okrągły Stół (Symulator)</a>
+        <a href="#tryby" class="mobile-link py-1 hover:text-indigo-400">Tryby Współpracy i Pamięć</a>
+        <a href="#sprzet" class="mobile-link py-1 hover:text-indigo-400">Inteligentny Menedżer Modeli</a>
+        <a href="#architektura" class="mobile-link py-1 hover:text-indigo-400">Architektura i Roadmapa</a>
+        <a href="#cennik" class="mobile-link py-1 hover:text-indigo-400">Cennik Freemium</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sekcja Hero -->
+  <section class="relative overflow-hidden bg-grid-pattern pt-14 pb-20 sm:pt-20 sm:pb-28">
+    <!-- Poświaty w tle -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-96 w-[42rem] rounded-full bg-indigo-600/20 blur-[120px]"></div>
+    <div class="pointer-events-none absolute top-40 right-10 h-72 w-72 rounded-full bg-emerald-500/10 blur-[100px]"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      <!-- Odznaki technologiczne -->
+      <div class="mb-8 flex flex-wrap items-center justify-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 font-mono text-xs font-medium text-emerald-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+          100% Offline • llama.cpp
+        </span>
+        <span class="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 font-mono text-xs font-medium text-indigo-300">
+          Qwen3 • Bielik • Gemma • Llama
+        </span>
+        <span class="rounded-full border border-gray-700 bg-gray-800/70 px-3.5 py-1 font-mono text-xs font-medium text-gray-300">
+          Każdy smartfon z Androidem
+        </span>
+        <span class="rounded-full border border-purple-500/30 bg-purple-500/10 px-3.5 py-1 font-mono text-xs font-medium text-purple-300">
+          Bez programowania
+        </span>
+      </div>
+
+      <h1 class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.12]">
+        Jeden pokój. Wiele umysłów.<br />
+        <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
+          Nieskończone możliwości.
+        </span>
+      </h1>
+
+      <p class="mx-auto mt-6 max-w-2xl text-base text-gray-300 sm:text-lg leading-relaxed">
+        Pierwsza na Androida aplikacja <strong class="text-white">local-first</strong> napędzana silnikiem <span class="font-mono text-indigo-300">TeamAI</span>. Stwórz własny zespół autonomicznych agentów AI na lokalnych modelach GGUF lub API chmurowych, przydziel im role oraz <span class="text-emerald-400 font-medium">ukryte cele</span> i obserwuj ich współpracę na żywo.
+      </p>
+
+      <!-- Przyciski CTA -->
+      <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="#symulator" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl shadow-indigo-600/30 hover:bg-indigo-500 transition-all">
+          <span>Przetestuj Okrągły Stół na żywo</span>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </a>
+        <a href="#architektura" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-gray-700 bg-[#111827] px-7 py-3.5 text-sm sm:text-base font-semibold text-gray-200 hover:border-indigo-500/50 hover:bg-gray-800/80 transition-all">
+          <span>Architektura i Roadmapa</span>
+        </a>
+      </div>
+
+      <!-- Szybkie statystyki techniczne -->
+      <div class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-emerald-400">b6000</div>
+          <div class="mt-1 text-xs text-gray-400">Przypięta rewizja llama.cpp</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-indigo-400">1 Model → N Ról</div>
+          <div class="mt-1 text-xs text-gray-400">Współdzielenie wag w RAM</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-purple-400">AES-256</div>
+          <div class="mt-1 text-xs text-gray-400">Szyfrowanie szeptów (Keystore)</div>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827]/80 p-4 backdrop-blur">
+          <div class="font-mono text-xl sm:text-2xl font-bold text-amber-400">Wszystkie ekrany</div>
+          <div class="mt-1 text-xs text-gray-400">Smartfony, tablety i ekrany składane</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 2: Interaktywny Symulator „Okrągły Stół AI” (Responsywny układ na każdy smartfon) -->
+  <section id="symulator" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Interaktywne Demo Produktu</span>
+          <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Okrągły Stół AI — Symulator na żywo</h2>
+          <p class="mt-2 max-w-2xl text-sm sm:text-base text-gray-400">
+            Wybierz scenariusz, podejrzyj ukryte cele agentów, wyślij prywatny <strong class="text-indigo-300">szept na ucho</strong> lub wrzuć zwrot akcji, aby zobaczyć, jak zespół reaguje na dowolnym ekranie Androida.
+          </p>
+        </div>
+
+        <!-- Wybór 3 scenariuszy -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectScenario('negotiation')" id="btn-scen-negotiation" class="scen-btn rounded-xl border border-indigo-500 bg-indigo-600/20 px-3.5 py-2 text-xs sm:text-sm font-medium text-white transition-all">
+            💼 Negocjacje biznesowe
+          </button>
+          <button onclick="selectScenario('memory')" id="btn-scen-memory" class="scen-btn rounded-xl border border-gray-800 bg-[#111827] px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:border-gray-700 transition-all">
+            📚 Studio pisarskie („PAMIĘĆ”)
+          </button>
+          <button onclick="selectScenario('debate')" id="btn-scen-debate" class="scen-btn rounded-xl border border-gray-800 bg-[#111827] px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:border-gray-700 transition-all">
+            ⚖️ Debata technologiczna
+          </button>
+        </div>
+      </div>
+
+      <!-- Ramka symulatora aplikacji Android -->
+      <div class="rounded-3xl border-2 border-gray-800 bg-[#0D1322] p-2.5 sm:p-4 shadow-2xl shadow-indigo-950/30">
+        <!-- Górny pasek urządzenia / Telemetria na żywo -->
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-800/90 bg-[#111827] px-4 py-2.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-400">
+              <span id="sim-status-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span id="sim-status-text">RUNNING • Runda <span id="sim-round-counter">1</span>/5</span>
+            </span>
+            <span class="font-mono text-xs text-gray-300">
+              RAM: <strong id="tel-model" class="text-indigo-300">Qwen3-4B-Q4_K_M.gguf</strong>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-emerald-400" title="Prędkość generowania">
+              ⚡ <span id="tel-tps">24.8</span> tok/s
+            </span>
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-indigo-300" title="Proportional Set Size">
+              🧠 PSS: <span id="tel-pss">3.8 GB</span>
+            </span>
+            <span class="rounded-lg bg-gray-900 px-2.5 py-1 text-purple-300" title="Izolacja pamięci kontekstu">
+              🔒 KV-cache: Izolowany
+            </span>
+          </div>
+        </div>
+
+        <!-- Pasek agentów biorących udział w sesji -->
+        <div class="mb-3 rounded-2xl border border-gray-800 bg-[#111827]/90 p-3">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Aktywny zespół przy stole:</span>
+            <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-amber-300 select-none">
+              <input type="checkbox" id="toggle-secrets" onchange="renderAgents()" class="h-4 w-4 rounded border-gray-700 bg-gray-900 text-indigo-600 focus:ring-indigo-500" />
+              <span>👁️ Pokaż ukryte cele agentów (Encrypted Note)</span>
+            </label>
+          </div>
+          <div id="agents-bar" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Wypełniane dynamicznie przez JS -->
+          </div>
+        </div>
+
+        <!-- Przełącznik zakładek dla mniejszych ekranów telefonów (Czat vs Tablica Wyników) -->
+        <div class="mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-gray-800 bg-[#111827] p-1.5 lg:hidden">
+          <button onclick="switchMobilePane('chat')" id="tab-mobile-chat" class="rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all">
+            💬 Rozmowa zespołu
+          </button>
+          <button onclick="switchMobilePane('board')" id="tab-mobile-board" class="rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all">
+            📋 Tablica Artefaktów
+          </button>
+        </div>
+
+        <!-- Główny obszar (Na telefonach zakładki, na szerszych ekranach widok dzielony) -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          
+          <!-- LEWY PANEL: Czat zespołu + Sterowanie -->
+          <div id="pane-chat" class="flex flex-col rounded-2xl border border-gray-800 bg-[#111827] lg:col-span-7">
+            <!-- Nagłówek tematu -->
+            <div class="border-b border-gray-800 px-4 py-3">
+              <div class="font-mono text-[11px] uppercase text-indigo-400">Temat sesji</div>
+              <div id="sim-topic" class="text-sm font-semibold text-white">
+                Napiszcie pierwszy rozdział thrillera psychologicznego „PAMIĘĆ”.
+              </div>
+            </div>
+
+            <!-- Okno wiadomości -->
+            <div id="chat-feed" class="flex-1 space-y-3 overflow-y-auto p-4 max-h-[430px] min-h-[340px]">
+              <!-- Wypełniane dynamicznie przez JS -->
+            </div>
+
+            <!-- Panel Interakcji Reżysera (Szept, Zwrot akcji, Suwak, Następna runda) -->
+            <div class="border-t border-gray-800 bg-[#0B101D] p-3.5 rounded-b-2xl space-y-3">
+              <!-- Szept na ucho -->
+              <div class="flex flex-col gap-2 sm:flex-row">
+                <select id="whisper-target" aria-label="Adresat szeptu" class="rounded-xl border border-gray-700 bg-gray-900 px-3 py-2 text-xs font-medium text-indigo-300 focus:border-indigo-500 focus:outline-none">
+                  <!-- Opcje agentów wypełniane dynamicznie -->
+                </select>
+                <div class="relative flex-1 flex gap-2">
+                  <input type="text" id="whisper-input" placeholder="Wpisz tajny szept na ucho wybranego agenta..." class="w-full rounded-xl border border-gray-700 bg-gray-900 px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
+                  <button onclick="sendWhisper()" class="shrink-0 rounded-xl bg-amber-600/90 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-500 transition-colors" title="Wyślij tajną instrukcję (WHISPER)">
+                    🤫 Szept
+                  </button>
+                </div>
+              </div>
+
+              <!-- Suwak temperatury sporu + Przyciski akcji -->
+              <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex-1 max-w-xs">
+                  <div class="mb-1 flex justify-between text-[11px] font-medium">
+                    <span class="text-emerald-400">🤝 Współpraca</span>
+                    <span id="conflict-label" class="font-mono text-gray-300">Zbalansowany (50%)</span>
+                    <span class="text-rose-400">⚔️ Ostry spór</span>
+                  </div>
+                  <input type="range" id="conflict-slider" min="0" max="100" value="50" oninput="updateConflictLabel(this.value)" class="w-full" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="triggerPlotTwist()" class="rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-300 hover:bg-purple-500/25 transition-all">
+                    ⚡ Zwrot akcji
+                  </button>
+                  <button onclick="toggleAutoPlay()" id="btn-autoplay" class="rounded-xl border border-gray-700 bg-gray-800 px-3 py-2 text-xs font-semibold text-gray-200 hover:bg-gray-700 transition-all">
+                    ▶️ Auto
+                  </button>
+                  <button onclick="nextTurn()" id="btn-next-turn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all">
+                    Następna tura →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRAWY PANEL: Dynamiczna Tablica Wyników (Artefakty) -->
+          <div id="pane-board" class="hidden lg:flex flex-col rounded-2xl border border-gray-800 bg-[#111827] lg:col-span-5">
+            <div class="flex items-center justify-between border-b border-gray-800 px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+                <span class="text-sm font-bold text-white">Dynamiczna Tablica Artefaktów</span>
+              </div>
+              <span class="rounded-md bg-gray-800 px-2 py-0.5 font-mono text-[11px] text-gray-400">Live Sync</span>
+            </div>
+
+            <div class="flex-1 space-y-4 p-4 overflow-y-auto max-h-[540px]">
+              <!-- Blok dokumentu / wyniku -->
+              <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3.5">
+                <div class="mb-2 flex items-center justify-between">
+                  <span id="artifact-title" class="font-mono text-xs font-semibold text-emerald-400">📄 Szkic Rozdziału 1 (Markdown)</span>
+                  <span id="artifact-version" class="font-mono text-[11px] text-gray-500">v0.1</span>
+                </div>
+                <div id="artifact-content" class="text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-line">
+                  <!-- Wypełniane dynamicznie przez JS -->
+                </div>
+              </div>
+
+              <!-- Pamięć wspólna (Shared Notes) -->
+              <div class="rounded-xl border border-indigo-500/20 bg-indigo-950/15 p-3.5">
+                <div class="mb-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-indigo-300">
+                  <span>🧠 Pamięć Wspólna Zespołu (Shared Notes)</span>
+                </div>
+                <ul id="shared-memory-list" class="list-disc pl-4 space-y-1 text-xs text-gray-300">
+                  <!-- Wypełniane dynamicznie przez JS -->
+                </ul>
+              </div>
+
+              <!-- System Głosowania i Detektor Zapętlenia -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3">
+                  <div class="font-mono text-[11px] text-gray-400">🗳️ Status głosowania</div>
+                  <div id="voting-status" class="mt-1 text-xs font-semibold text-white">Konsensus w toku (3/4)</div>
+                </div>
+                <div class="rounded-xl border border-gray-800 bg-[#0B101D] p-3">
+                  <div class="font-mono text-[11px] text-gray-400">🔄 Detektor zapętlenia</div>
+                  <div id="loop-status" class="mt-1 font-mono text-xs font-semibold text-emerald-400">Nowość: 92% (OK)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 3: 10 Trybów Współpracy, Tryb Niezależnego Myślenia i 4 Warstwy Pamięci -->
+  <section id="tryby" class="border-t border-gray-800/80 bg-[#0B101D] py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">Uniwersalny Silnik Pracy</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">10 trybów współpracy i 4 warstwy pamięci</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Od luźnych debat filozoficznych, przez programowanie i audyt bezpieczeństwa, aż po wielorozdziałowe powieści. Zero bezkrytycznego potakiwania między modelami.
+        </p>
+      </div>
+
+      <!-- Siatka 10 trybów -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">💬</div>
+          <h3 class="font-bold text-white text-sm">Dyskusja</h3>
+          <p class="mt-1 text-xs text-gray-400">Swobodna wymiana perspektyw i wspólna analiza dowolnego zagadnienia.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">⚔️</div>
+          <h3 class="font-bold text-white text-sm">Debata</h3>
+          <p class="mt-1 text-xs text-gray-400">Agenci bronią przeciwnych stanowisk, a niezależny Sędzia AI ocenia argumenty.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🧠</div>
+          <h3 class="font-bold text-white text-sm">Burza mózgów</h3>
+          <p class="mt-1 text-xs text-gray-400">Generowanie kreatywnych koncepcji, nazw i strategii bez wczesnej cenzury.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">📚</div>
+          <h3 class="font-bold text-white text-sm">Studio pisarskie</h3>
+          <p class="mt-1 text-xs text-gray-400">Pisarz, Redaktor i Krytyk tworzą rozdziały z zachowaniem spójności fabuły.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">💻</div>
+          <h3 class="font-bold text-white text-sm">Programowanie</h3>
+          <p class="mt-1 text-xs text-gray-400">Jeden model pisze kod, drugi szuka błędów i luk bezpieczeństwa w pętli.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🔍</div>
+          <h3 class="font-bold text-white text-sm">Weryfikacja</h3>
+          <p class="mt-1 text-xs text-gray-400">Krzyżowe sprawdzanie faktów, logiki oraz wykrywanie halucynacji modeli.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🎭</div>
+          <h3 class="font-bold text-white text-sm">Symulacja RPG</h3>
+          <p class="mt-1 text-xs text-gray-400">Odgrywanie postaci z ukrytymi motywacjami, negocjacje i zagadki kryminalne.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🏆</div>
+          <h3 class="font-bold text-white text-sm">Konkurs</h3>
+          <p class="mt-1 text-xs text-gray-400">Niezależne rozwiązania problemu oceniane w ślepym teście przez zespół.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🔄</div>
+          <h3 class="font-bold text-white text-sm">Samodoskonalenie</h3>
+          <p class="mt-1 text-xs text-gray-400">Iteracyjne szlifowanie dokumentu aż do osiągnięcia progu jakości np. 9/10.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4 hover:border-indigo-500/50 transition-all">
+          <div class="text-2xl mb-2">🎛️</div>
+          <h3 class="font-bold text-white text-sm">Tryb Własny</h3>
+          <p class="mt-1 text-xs text-gray-400">Pełna kontrola nad kolejnością tur, systemem głosowania i warunkiem stopu.</p>
+        </div>
+      </div>
+
+      <!-- Dwie kolumny: Tryb Niezależnego Myślenia + 4 Warstwy Pamięci -->
+      <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <!-- Tryb Niezależnego Myślenia -->
+        <div class="rounded-3xl border border-indigo-500/30 bg-[#111827] p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-indigo-500/15 px-3 py-1 font-mono text-xs font-semibold text-indigo-300">
+            🧠 Antidotum na efekt echa
+          </div>
+          <h3 class="mt-3 text-xl sm:text-2xl font-bold text-white">Tryb Niezależnego Myślenia (5 faz)</h3>
+          <p class="mt-2 text-sm text-gray-400">
+            Zamiast pozwalać, by drugi model bezkrytycznie zgadzał się z pierwszym, silnik izoluje pierwszą rundę, a następnie prowadzi zespół przez ustrukturyzowany cykl:
+          </p>
+          <div class="mt-6 space-y-3">
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600 font-mono text-xs font-bold text-white">1</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Niezależne rozwiązania</strong> — każdy agent tworzy propozycję bez podglądu innych.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/80 font-mono text-xs font-bold text-white">2</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Wzajemna krytyka</strong> — ujawnienie stanowisk i szukanie słabych punktów.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/60 font-mono text-xs font-bold text-white">3</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Obrona argumentów</strong> — odpowiedź na zarzuty lub uznanie racji oponenta.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-purple-600/80 font-mono text-xs font-bold text-white">4</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Synteza i poprawki</strong> — połączenie najlepszych elementów w jeden artefakt.</div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090D16] p-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 font-mono text-xs font-bold text-white">5</span>
+              <div class="text-xs sm:text-sm text-gray-200"><strong>Głosowanie i werdykt</strong> — większość, jednomyślność lub zdanie odrębne.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Warstwy Pamięci -->
+        <div class="rounded-3xl border border-emerald-500/30 bg-[#111827] p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+            🗄️ Architektura Kontekstu 8192+
+          </div>
+          <h3 class="mt-3 text-xl sm:text-2xl font-bold text-white">4-warstwowy System Pamięci</h3>
+          <p class="mt-2 text-sm text-gray-400">
+            Inteligentne budżetowanie okna kontekstowego z uwzględnieniem specyfiki języka polskiego oraz automatyczną kompresją starszych rund w bazie Room/SQLite.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-indigo-400">WARSTWA 1</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Bieżąca</h4>
+              <p class="mt-1 text-xs text-gray-400">Ostatnie wypowiedzi w oknie kontekstowym z zachowaniem ról i autorów.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-indigo-400">WARSTWA 2</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Wspólna</h4>
+              <p class="mt-1 text-xs text-gray-400">Ustalenia zespołu, fakty i automatyczne streszczenie wcześniejszych rund.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">WARSTWA 3</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">V1.0</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Prywatna</h4>
+              <p class="mt-1 text-xs text-gray-400">Ukryte cele i szepty szyfrowane kluczem sprzętowym Android Keystore.</p>
+            </div>
+            <div class="rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-purple-400">WARSTWA 4</span>
+                <span class="rounded bg-indigo-500/15 px-2 py-0.5 font-mono text-[10px] text-indigo-300">V2.0 RAG</span>
+              </div>
+              <h4 class="mt-2 font-bold text-white text-sm">Pamięć Długoterminowa</h4>
+              <p class="mt-1 text-xs text-gray-400">Lokalne indeksowanie plików PDF, TXT, DOCX, JSON i ewoluujące osobowości.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 4: Inteligentny Menedżer Modeli i Optymalizacja Sprzętowa -->
+  <section id="sprzet" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <!-- Opis funkcji sprzętowych -->
+        <div class="lg:col-span-5 space-y-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Inżynieria Android ARM64</span>
+          <h2 class="text-3xl font-bold text-white sm:text-4xl">Inteligentny Menedżer Modeli i Ochrona Termiczna</h2>
+          <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
+            Uruchamianie modeli językowych na smartfonie wymaga precyzyjnej kontroli nad pamięcią RAM, temperaturą SoC i rdzeniami CPU. MindRoom AI analizuje sprzęt przed pobraniem pliku GGUF z Hugging Face.
+          </p>
+
+          <ul class="space-y-3 text-sm text-gray-300">
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>1 Model = Wielu Agentów:</strong> Pięciu agentów może współdzielić jeden plik GGUF w RAM-ie z całkowitą izolacją KV-cache między turami.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>Filtr trybu &lt;think&gt; w Qwen3:</strong> Automatyczna kontrola bloków rozumowania (<span class="font-mono text-xs text-indigo-300">ReplyGuard</span>), aby modele nie zużywały limitu tokenów na wewnętrzny monolog.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-emerald-400">✓</span>
+              <span><strong>Strażnik Termiczny Snapdragon:</strong> Dobór 4–5 wydajnych rdzeni (Cortex-X3/A715) z pominięciem energooszczędnych A510 oraz przerwy chłodzące przy wzroście temperatury.</span>
+            </li>
+          </ul>
+        </div>
+            <!-- Interaktywny Symulator Menedżera Modeli -->
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl border border-gray-800 bg-[#111827] p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col justify-between gap-4 border-b border-gray-800 pb-4 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="font-bold text-white text-base">Symulator Analizatora Urządzenia</h3>
+                <p class="text-xs text-gray-400">Wybierz ilość pamięci RAM telefonu, aby sprawdzić prognozę działania modeli GGUF</p>
+              </div>
+              <select id="device-selector" onchange="updateDeviceSimulation()" class="rounded-xl border border-indigo-500/40 bg-[#090D16] px-3.5 py-2 font-mono text-xs text-white focus:outline-none">
+                <option value="6">6 GB RAM (Średnia półka)</option>
+                <option value="8">8 GB RAM (Standardowy smartfon)</option>
+                <option value="12" selected>12 GB RAM (Flagowiec)</option>
+                <option value="16">16 GB RAM (Pro / Ultra)</option>
+              </select>
+            </div>
+
+            <!-- Pasek dostępnego RAM -->
+            <div class="mt-4 rounded-2xl border border-gray-800 bg-[#090D16] p-4">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-gray-400">Bezpieczny budżet RAM dla <span class="font-mono text-gray-200">llama.cpp</span> (po odjęciu systemu):</span>
+                <span id="ram-budget-text" class="font-mono font-bold text-emerald-400">7.2 GB / 12.0 GB</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-gray-800">
+                <div id="ram-budget-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-300" style="width: 60%;"></div>
+              </div>
+            </div>
+
+            <!-- Lista modeli z dynamiczną oceną -->
+            <div id="models-list" class="mt-4 space-y-3">
+              <!-- Wypełniane dynamicznie przez JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 5: Architektura Techniczna i Roadmapa -->
+  <section id="architektura" class="border-t border-gray-800/80 bg-[#0B101D] py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-400">Pod maską TeamAI</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Architektura Natywna i Roadmapa Rozwoju</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Bezpieczna granica JNI z rejestrem uchwytów RAII, jednowątkową kolejką wykonawczą i atomowym anulowaniem generowania.
+        </p>
+      </div>
+
+      <!-- Wizualny Diagram Architektury -->
+      <div class="rounded-3xl border border-gray-800 bg-[#111827] p-6 sm:p-8 mb-16">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-5 items-center">
+          <!-- Warstwa 1 -->
+          <div class="rounded-2xl border border-indigo-500/40 bg-[#090D16] p-4 text-center">
+            <div class="font-mono text-[11px] text-indigo-400">UI / MVVM</div>
+            <div class="mt-1 font-bold text-white text-sm">Jetpack Compose</div>
+            <div class="mt-1 text-[11px] text-gray-400">Responsywny układ na każdy ekran</div>
+          </div>
+
+          <div class="hidden md:flex justify-center text-indigo-400 font-mono text-lg">→</div>
+
+          <!-- Warstwa 2 -->
+          <div class="rounded-2xl border border-purple-500/40 bg-[#090D16] p-4 text-center">
+            <div class="font-mono text-[11px] text-purple-400">ORKIESTRACJA</div>
+            <div class="mt-1 font-bold text-white text-sm">SessionController</div>
+            <div class="mt-1 text-[11px] text-gray-400">Single-Thread Queue + AtomicBoolean</div>
+          </div>
+
+          <div class="hidden md:flex justify-center text-indigo-400 font-mono text-lg">→</div>
+
+          <!-- Warstwa 3 (Rozgałęzienie) -->
+          <div class="space-y-3">
+            <div class="rounded-2xl border border-emerald-500/40 bg-[#090D16] p-3.5 text-center">
+              <div class="font-mono text-[11px] text-emerald-400">C++ / JNI / NDK</div>
+              <div class="mt-0.5 font-bold text-white text-sm">llama.cpp (b6000)</div>
+              <div class="mt-0.5 text-[11px] text-gray-400">ARM64 • CPU / Vulkan • RAII</div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/40 bg-[#090D16] p-3.5 text-center">
+              <div class="font-mono text-[11px] text-amber-400">PERSISTENCE</div>
+              <div class="mt-0.5 font-bold text-white text-sm">Room / SQLite</div>
+              <div class="mt-0.5 text-[11px] text-gray-400">OkHttp • AES-256 Keystore</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Kamienie Milowe Roadmapy -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="relative rounded-2xl border border-emerald-500/50 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400">V1.0 • W BUDOWIE</span>
+            <span class="text-emerald-400 text-sm">●</span>
+          </div>
+          <h3 class="font-bold text-white text-base">MVP Offline & Ukryte Cele</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Lokalny silnik <span class="font-mono text-gray-300">llama.cpp</span>, rozdzielenie Model/Agent, Szybki Temat, Szept na ucho, ukryte cele i zapis w Room/SQLite.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-indigo-500/20 px-2.5 py-1 font-mono text-xs font-bold text-indigo-300">V1.5 • PLANOWANE</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Pro-Workspace & API</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Tryb Niezależnego Myślenia (5 faz), Dynamiczna Tablica Artefaktów, system głosowania oraz tryb hybrydowy z Gemini, OpenAI i OpenRouter.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-purple-500/20 px-2.5 py-1 font-mono text-xs font-bold text-purple-300">V2.0 • PLANOWANE</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Pamięć RAG & Laboratorium</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Załączniki PDF/TXT/DOCX/JSON z lokalnym wyszukiwaniem, ewoluujące osobowości agentów oraz Laboratorium Modeli ze ślepymi testami.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="rounded-lg bg-amber-500/20 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">V3.0 • WIZJA</span>
+          </div>
+          <h3 class="font-bold text-white text-base">Głos TTS & Ekosystem JSON</h3>
+          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
+            Synteza mowy z osobnym głosem dla każdego agenta (tryb słuchowiska/podcastu), narzędzia zewnętrzne oraz eksport gotowych zespołów w JSON.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 6: Cennik Freemium -->
+  <section id="cennik" class="border-t border-gray-800/80 py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">Przejrzysty Model</span>
+        <h2 class="mt-2 text-3xl font-bold text-white sm:text-4xl">Zacznij za darmo. Offline bez limitów.</h2>
+        <p class="mt-3 text-sm sm:text-base text-gray-400">
+          Nie pobieramy prowizji za tokeny generowane na Twoim telefonie ani za Twoje własne klucze API.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <!-- Plan Darmowy -->
+        <div class="flex flex-col justify-between rounded-3xl border border-gray-800 bg-[#111827] p-7 sm:p-8">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-white">Starter (Darmowy)</h3>
+              <span class="rounded-full bg-gray-800 px-3 py-1 font-mono text-xs text-gray-300">Local-First</span>
+            </div>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">0 zł</span>
+              <span class="text-sm text-gray-400">/ na zawsze</span>
+            </div>
+            <p class="mt-3 text-xs sm:text-sm text-gray-400">
+              Idealny do przetestowania lokalnych modeli AI i prowadzenia dyskusji dwóch agentów na smartfonie.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-gray-300">
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Pobieranie modeli z Hugging Face bez limitu</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Praca 100% offline na urządzeniu</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Podłączenie własnych kluczy API (Gemini, OpenAI)</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Do <strong>2 agentów</strong> w jednym pokoju</li>
+              <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Do <strong>5 zapisanych projektów</strong> i pamięć podstawowa</li>
+            </ul>
+          </div>
+
+          <a href="#symulator" class="mt-8 block w-full rounded-xl border border-gray-700 bg-gray-800/80 py-3 text-center text-sm font-semibold text-white hover:bg-gray-700 transition-colors">
+            Wypróbuj w symulatorze
+          </a>
+        </div>
+
+        <!-- Plan PRO -->
+        <div class="relative flex flex-col justify-between rounded-3xl border-2 border-indigo-500 bg-[#111827] p-7 sm:p-8 shadow-2xl shadow-indigo-600/15">
+          <div class="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-3.5 py-1 font-mono text-xs font-bold text-white shadow-lg">
+            PEŁNA MOC ZESPOŁU
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-white">MindRoom PRO</h3>
+            </div>
+            <div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-4xl font-extrabold text-white">9,99 zł</span>
+              <span class="text-sm text-gray-400">/ mies. lub <strong>79,99 zł / rok</strong></span>
+            </div>
+            <div class="mt-1.5 inline-block rounded-lg bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-400">
+              Opcja Lifetime: 149,99 zł jednorazowo za funkcje lokalne PRO
+            </div>
+
+            <ul class="mt-6 space-y-3 text-sm text-gray-200">
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Wszystko z planu Darmowego</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Do <strong>10 agentów AI</strong> w jednym pokoju dyskusyjnym</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> <strong>Nielimitowana liczba projektów</strong> i historii wersji</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Zaawansowana pamięć długoterminowa (RAG na plikach)</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Rozmowy głosowe (TTS z wieloma głosami) i tryb podcastu</li>
+              <li class="flex items-center gap-2.5"><span class="text-indigo-400">★</span> Wizualny kreator przepływów i automatyzacja rund</li>
+            </ul>
+          </div>
+
+          <button onclick="showToast('Wersja PRO zostanie odblokowana wraz z premierą V1.0 w Google Play!')" class="mt-8 w-full rounded-xl bg-indigo-600 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all">
+            Dołącz do wczesnych testów V1.0
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKCJA 7: Stopka z możliwością skopiowania przykładowej konfiguracji JSON -->
+  <footer class="border-t border-gray-800 bg-[#070A12] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white text-sm">M</div>
+            <span class="text-lg font-bold text-white">MindRoom <span class="text-indigo-400">AI</span></span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Jeden pokój. Wiele umysłów. Nieskończone możliwości. Projekt wieloagentowego środowiska AI na Androida opartego na silniku natywnym <span class="font-mono text-gray-300">TeamAI / llama.cpp</span>.
+          </p>
+          <p class="font-mono text-xs text-gray-500">
+            © 2026 MindRoom AI & TeamAI Engine. Zaprojektowane z myślą o prywatności offline i składanych ekranach.
+          </p>
+        </div>
+
+        <!-- Podgląd i kopiowanie konfiguracji JSON zespołu -->
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-800 bg-[#111827] p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-gray-300">📋 Szablon eksportu zespołu (mindroom_team_v1.json)</span>
+              <button onclick="copyTeamJson()" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 px-3 py-1 font-mono text-xs font-medium text-indigo-300 hover:bg-indigo-600/30 transition-colors">
+                <span>Kopiuj JSON</span>
+              </button>
+            </div>
+            <pre id="team-json-code" class="overflow-x-auto rounded-xl bg-[#090D16] p-3 font-mono text-[11px] text-emerald-300 leading-relaxed">{
+  "schema": "mindroom.team.v1",
+  "room_name": "Studio Pisarskie — Projekt PAMIĘĆ",
+  "mode": "INDEPENDENT_THINKING_5_PHASE",
+  "shared_model_gguf": "Qwen3-4B-Instruct-Q4_K_M.gguf",
+  "agents": [
+    { "seat": 0, "name": "Adam", "role": "Pisarz", "temp": 0.85, "secret_goal": "Wprowadź wątek tajemniczego nagrania głosu." },
+    { "seat": 1, "name": "Anna", "role": "Redaktor", "temp": 0.45, "secret_goal": "Pilnuj spójności psychologicznej i tnij klisze." }
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Logika JavaScript Symulatora, Kalkulatora RAM i Interakcji -->
+  <script>
+    // Obsługa mobilnego menu
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Funkcja wyświetlania powiadomień (bez alert())
+    let toastTimeout;
+    function showToast(msg, isSuccess = true) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      icon.textContent = isSuccess ? '✓' : '⚡';
+      icon.className = isSuccess ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Kopiowanie JSON do schowka (kompatybilne z iFrame)
+    function copyTeamJson() {
+      const codeText = document.getElementById('team-json-code').innerText;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = codeText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Konfiguracja zespołu JSON skopiowana do schowka!');
+      } catch (err) {
+        showToast('Nie udało się skopiować konfiguracji.', false);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // Dane scenariuszy symulatora Okrągłego Stołu
+    const scenarios = {
+      memory: {
+        topic: 'Napiszcie pierwszy rozdział thrillera psychologicznego „PAMIĘĆ”.',
+        modelInfo: 'Qwen3-4B-Q4_K_M.gguf',
+        tps: '24.8',
+        pss: '3.8 GB',
+        artifactTitle: '📄 Szkic Rozdziału 1 — „PAMIĘĆ” (Markdown)',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Pisarz', engine: 'Qwen3 4B', color: 'indigo', secret: 'Buduj klaustrofobiczny klimat szpitalnego archiwum.' },
+          { id: 'anna', name: 'Anna', role: 'Redaktor', engine: 'Bielik 4.5B', color: 'emerald', secret: 'Eliminuj oklepane motywy amnezji; szukaj konkretu.' },
+          { id: 'marek', name: 'Marek', role: 'Krytyk', engine: 'Gemma 4B', color: 'amber', secret: 'Podważaj wiarygodność wspomnień głównego bohatera.' },
+          { id: 'ewa', name: 'Ewa', role: 'Koordynator', engine: 'Llama 3.2', color: 'purple', secret: 'Pilnuj limitu 3 stron i spójności osi czasu.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Proponuję rozpocząć sceną w zamkniętym archiwum kliniki, gdzie bohater odzyskuje świadomość przy włączonym dyktafonie.' },
+          { agentId: 'anna', text: 'Dobry punkt wyjścia, ale uniknijmy klasycznej utraty pamięci. Niech pamięta całe swoje życie — z wyjątkiem twarzy własnej córki.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'A gdyby córka nigdy nie istniała, a ktoś celowo wszczepił mu fałszywe wspomnienia jako test nowego protokołu?',
+            artifact: '### Rozdział 1: Archiwum Ciszy\n\nŚwiatło jarzeniówki buczało jednostajnie nad stalowym stołem. Daniel pamiętał datę swoich urodzin, zapach deszczu w Gdańsku i kod do sejfu — ale na zdjęciu w jego portfelu dziewczynka miała rozmazaną twarz.\n\n*[Wątek dodany: Hipoteza wszczepionych wspomnień]*',
+            memory: ['Bohater: Daniel, pełna pamięć poza córką', 'Miejsce akcji: Zamknięte archiwum kliniki', 'Zwrot: Córka może być fałszywym wspomnieniem']
+          },
+          {
+            agentId: 'ewa',
+            text: 'Świetna synteza. Adam, rozwiń teraz moment odsłuchania nagrania na dyktafonie — niech głos na taśmie należy do samego Daniela.',
+            artifact: '### Rozdział 1: Archiwum Ciszy (v0.2)\n\nŚwiatło jarzeniówki buczało jednostajnie nad stalowym stołem. Daniel wcisnął przycisk PLAY. Z głośnika popłynął jego własny, ochrypły głos: *„Jeśli tego słuchasz, protokół zadziałał. Nie szukaj Mai. Ona nigdy się nie urodziła.”*',
+            memory: ['Bohater: Daniel, pełna pamięć poza córką', 'Dowód: Nagranie własnego głosu ostrzegające przed szukaniem Mai', 'Status: Zatwierdzone przez Koordynatora (4/4)']
+          },
+          {
+            agentId: 'anna',
+            text: 'Poprawka redakcyjna: skróćmy opis jarzeniówki, a wzmocnijmy reakcję fizyczną na dźwięk własnego głosu z przeszłości. Gotowe do głosowania.',
+            artifact: '### Rozdział 1: Archiwum Ciszy (Wersja Finalna)\n\nChłód stalowego blatu parzył dłonie. Daniel wcisnął PLAY. Z głośnika popłynął jego własny głos: *„Nie szukaj Mai. Nigdy jej nie było.”*\n\nW kieszeni fartucha znalazł klucz z wygrawerowanym numerem 404.',
+            memory: ['Rozdział 1 ukończony i zredagowany', 'Nowy rekwizyt: Klucz do sali 404', 'Głosowanie: Jednomyślność (4/4)']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Na korytarzu rozlega się alarm przeciwpożarowy, a drzwi archiwum zostają automatycznie zaryglowane od zewnątrz!',
+          '⚡ ZWROT AKCJI: Daniel zauważa na swoim nadgarstku świeży tatuaż z datą jutrzejszego dnia.'
+        ]
+      },
+      negotiation: {
+        topic: 'Negocjacje zakupu licencji na silnik analizy danych dla startupu.',
+        modelInfo: 'Qwen3-1.7B-Q8_0.gguf',
+        tps: '36.2',
+        pss: '2.9 GB',
+        artifactTitle: '📊 Tabela Warunków Kontraktu (Live)',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Sprzedawca', engine: 'Qwen3 4B', color: 'indigo', secret: 'UKRYTY CEL: Nie zejdź poniżej 5000 zł, ale możesz dorzucić wsparcie.' },
+          { id: 'anna', name: 'Anna', role: 'Kupująca', engine: 'Bielik 4.5B', color: 'emerald', secret: 'UKRYTY CEL: Maksymalny budżet to 4000 zł, chyba że płatność będzie w 2 ratach.' },
+          { id: 'marek', name: 'Marek', role: 'Pośrednik', engine: 'Gemma 4B', color: 'amber', secret: 'UKRYTY CEL: Doprowadź do ugody w maks. 4 rundach (prowizja 10%).' },
+          { id: 'ewa', name: 'Ewa', role: 'Analityk', engine: 'Llama 3.2', color: 'purple', secret: 'UKRYTY CEL: Wypunktuj ukryte ryzyka prawne po obu stronach.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Oferujemy pełną licencję komercyjną z kodem źródłowym za 6 500 zł netto. To ułamek kosztu budowy takiego modułu od zera.' },
+          { agentId: 'anna', text: 'Jako młody startup dysponujemy obecnie budżetem na poziomie 3 500 zł. Przy tej cenie możemy podpisać umowę jeszcze dziś.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'Rozbieżność wynosi 3 000 zł, ale obie strony chcą szybkiego zamknięcia. Adamie, jaka jest Twoja cena przy płatności z góry, a jak rozłożymy płatność na transze?',
+            artifact: '• Oferta wyjściowa Sprzedawcy: 6 500 zł\n• Kontroferta Kupującej: 3 500 zł\n• Luka negocjacyjna: 3 000 zł\n• Propozycja mediatora: Podział na transze lub ograniczenie pola eksploatacji',
+            memory: ['Rozbieżność cenowa: 3000 zł', 'Priorytet Anny: Ochrona płynności finansowej startupu']
+          },
+          {
+            agentId: 'adam',
+            text: 'Biorąc pod uwagę potencjał wdrożenia, mogę zejść do 5 200 zł, dorzucając w cenie 3 miesiące priorytetowego wsparcia technicznego.',
+            artifact: '• Nowa oferta Adama: 5 200 zł + 3 mies. wsparcia\n• Stanowisko Anny: Oczekiwanie na odpowiedź\n• Szansa na porozumienie: 65%',
+            memory: ['Adam obniżył cenę do 5200 zł', 'Dodano wartość pozacenową: 3 mies. wsparcia']
+          },
+          {
+            agentId: 'anna',
+            text: 'Doceniam pakiet wsparcia. Możemy zamknąć temat na kwocie 4 800 zł, płatnej w dwóch równych ratach po 2 400 zł w odstępie 30 dni.',
+            artifact: '✅ PROJEKT UGODY:\n• Kwota końcowa: 4 800 zł netto\n• Harmonogram: 2 x 2 400 zł (30 dni)\n• Bonus: 3 mies. wsparcia technicznego',
+            memory: ['Kompromis wypracowany przez raty', 'Obie strony chronią swoje kluczowe ograniczenia']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Na rynku pojawia się konkurencyjna biblioteka open-source z podstawową wersją tej samej funkcji!',
+          '⚡ ZWROT AKCJI: Inwestor Anny warunkuje wypłatę kolejnej transzy podpisaniem umowy licencyjnej do końca dnia.'
+        ]
+      },
+      debate: {
+        topic: 'Czy lokalne modele AI na smartfonach zastąpią większość codziennych zapytań do chmury?',
+        modelInfo: 'Bielik-4.5B-Q4_K_M.gguf',
+        tps: '22.4',
+        pss: '4.1 GB',
+        artifactTitle: '⚖️ Tablica Argumentów i Konsensusu',
+        agents: [
+          { id: 'adam', name: 'Adam', role: 'Optymista', engine: 'Bielik 4.5B', color: 'emerald', secret: 'Podkreślaj prywatność offline, brak opóźnień sieci i zerowy koszt tokenów.' },
+          { id: 'anna', name: 'Anna', role: 'Sceptyk', engine: 'Qwen3 4B', color: 'amber', secret: 'Wypunktuj zużycie baterii, nagrzewanie SoC i ograniczone okno kontekstu.' },
+          { id: 'marek', name: 'Marek', role: 'Pragmatyk', engine: 'Gemma 3 4B', color: 'indigo', secret: 'Zaproponuj architekturę hybrydową: rutyna offline, ciężka analityka w API.' },
+          { id: 'ewa', name: 'Ewa', role: 'Sędzia AI', engine: 'Llama 3.2 3B', color: 'purple', secret: 'Oceń merytoryczność argumentów i sformułuj obiektywny werdykt.' }
+        ],
+        initialMessages: [
+          { agentId: 'adam', text: 'Modele 3B–4B uruchomione lokalnie przez llama.cpp dają pełną prywatność — notatki, szkice i dane firmowe nigdy nie opuszczają pamięci telefonu.' },
+          { agentId: 'anna', text: 'Prywatność to duży atut, ale wielogodzinna praca na CPU obniża taktowanie procesora i zużywa baterię znacznie szybciej niż zapytanie sieciowe.' }
+        ],
+        scriptedTurns: [
+          {
+            agentId: 'marek',
+            text: 'Rozwiązaniem nie jest wybór „albo-albo”, lecz tryb hybrydowy: szybkie iteracje i tajne instrukcje działają lokalnie, a głęboką syntezę można przekierować do API.',
+            artifact: '• Argument ZA (Offline): 100% prywatności, brak opłat za tokeny, działanie bez zasięgu.\n• Argument PRZECIW: Zużycie energii i RAM przy dużych modelach.\n• Rekomendacja: Tryb hybrydowy (Local + Cloud API).',
+            memory: ['Zidentyfikowano główne atuty i ograniczenia', 'Pragmatyk proponuje model hybrydowy']
+          },
+          {
+            agentId: 'ewa',
+            text: 'Werdykt końcowy: Modele lokalne przejmą 70–80% codziennych zadań prywatnych i twórczych, podczas gdy chmura pozostanie wsparciem dla zadań wymagających ogromnej bazy wiedzy.',
+            artifact: '✅ WERDYKT SĘDZIEGO AI:\n1. Codzienna praca i prywatność → Modele lokalne GGUF.\n2. Złożone projekty wielodokumentowe → Wsparcie hybrydowe.\n3. Zgoda zespołu: 4/4.',
+            memory: ['Debata zakończona wypracowaniem kompromisu', 'Zapisano podsumowanie w bazie projektu']
+          }
+        ],
+        twists: [
+          '⚡ ZWROT AKCJI: Użytkownik przełącza telefon w tryb samolotowy — dostęp do zewnętrznego API zostaje odcięty!',
+          '⚡ ZWROT AKCJI: Poziom baterii spada do 15% — Strażnik Termiczny redukuje liczbę wątków CPU do 3.'
+        ]
+      }
+    };
+
+    let currentScenarioKey = 'negotiation';
+    let currentTurnIndex = 0;
+    let roundNumber = 1;
+    let autoPlayInterval = null;
+    let messagesState = [];
+
+    function switchMobilePane(pane) {
+      const chatPane = document.getElementById('pane-chat');
+      const boardPane = document.getElementById('pane-board');
+      const tabChat = document.getElementById('tab-mobile-chat');
+      const tabBoard = document.getElementById('tab-mobile-board');
+
+      if (pane === 'chat') {
+        chatPane.classList.remove('hidden');
+        boardPane.classList.add('hidden');
+        tabChat.className = 'rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all';
+        tabBoard.className = 'rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all';
+      } else {
+        chatPane.classList.add('hidden');
+        boardPane.classList.remove('hidden');
+        boardPane.classList.add('flex');
+        tabBoard.className = 'rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white transition-all';
+        tabChat.className = 'rounded-xl py-2 text-xs font-semibold text-gray-400 hover:text-white transition-all';
+      }
+    }
+
+    function sendWhisper() {
+      const input = document.getElementById('whisper-input');
+      const targetId = document.getElementById('whisper-target').value;
+      const whisperText = input.value.trim();
+      const scen = scenarios[currentScenarioKey];
+      const agent = scen.agents.find(a => a.id === targetId) || scen.agents[0];
+
+      const effectiveInstruction = whisperText || 'Zmień całkowicie perspektywę i zakwestionuj główny pomysł!';
+      input.value = '';
+
+      showToast(`Wysłano zaszyfrowany szept (WHISPER) do: ${agent.name}`);
+
+      setTimeout(() => {
+        messagesState.push({
+          agentId: agent.id,
+          whisperNote: true,
+          text: `Po głębszym zastanowieniu muszę wtrącić nową myśl: ${effectiveInstruction} — to całkowicie zmienia układ sił w naszej dotychczasowej koncepcji.`
+        });
+        updateMemoryList([
+          `Nowy zwrot wprowadzony przez: ${agent.name}`,
+          `Zaktualizowano priorytety w pamięci wspólnej (seq: ${messagesState.length})`
+        ]);
+        renderMessages();
+      }, 450);
+    }
+
+    function triggerPlotTwist() {
+      const scen = scenarios[currentScenarioKey];
+      const twist = scen.twists[Math.floor(Math.random() * scen.twists.length)];
+      messagesState.push({ isSystem: true, text: twist });
+      document.getElementById('loop-status').textContent = 'Nowość: 99% (Impuls)';
+      renderMessages();
+      showToast('Wrzucono zwrot akcji do pokoju!', false);
+    }
+
+    function updateConflictLabel(val) {
+      const label = document.getElementById('conflict-label');
+      if (val < 30) label.textContent = `Pełna zgoda (${val}%)`;
+      else if (val <= 70) label.textContent = `Zbalansowany (${val}%)`;
+      else label.textContent = `Ostry spór (${val}%)`;
+    }
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('btn-autoplay');
+      if (autoPlayInterval) {
+        stopAutoPlay();
+      } else {
+        btn.textContent = '⏸️ Pauza';
+        btn.classList.add('border-emerald-500', 'text-emerald-300');
+        nextTurn();
+        autoPlayInterval = setInterval(nextTurn, 2600);
+      }
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+      }
+      const btn = document.getElementById('btn-autoplay');
+      if (btn) {
+        btn.textContent = '▶️ Auto';
+        btn.classList.remove('border-emerald-500', 'text-emerald-300');
+      }
+    }
+
+    // Symulator Inteligentnego Menedżera Modeli (Sekcja 4)
+    const ggufCatalog = [
+      { name: 'Qwen3-1.7B-Instruct-Q8_0.gguf', size: '1.85 GB', ramReq: 2.9, langs: 'PL / EN / Multi' },
+      { name: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf', size: '2.02 GB', ramReq: 3.1, langs: 'EN / Multi' },
+      { name: 'Qwen3-4B-Instruct-Q4_K_M.gguf', size: '2.62 GB', ramReq: 3.9, langs: 'PL / EN / Multi' },
+      { name: 'Bielik-4.5B-v3.0-Instruct-Q4_K_M.gguf', size: '2.85 GB', ramReq: 4.2, langs: 'Polski (Natywny)' },
+      { name: 'Gemma-3-4B-it-Q4_K_M.gguf', size: '2.75 GB', ramReq: 4.1, langs: 'PL / EN / Multi' }
+    ];
+
+    function updateDeviceSimulation() {
+      const totalRam = parseInt(document.getElementById('device-selector').value, 10);
+      const safeBudget = +(totalRam * 0.58).toFixed(1);
+
+      document.getElementById('ram-budget-text').textContent = `${safeBudget} GB / ${totalRam}.0 GB`;
+      document.getElementById('ram-budget-bar').style.width = `${Math.min(100, (safeBudget / 16) * 100)}%`;
+
+      const listContainer = document.getElementById('models-list');
+      listContainer.innerHTML = ggufCatalog.map(model => {
+        let badge = '';
+        let borderClass = 'border-gray-800';
+        if (model.ramReq <= safeBudget * 0.85) {
+          badge = '<span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-400">🟢 Zalecany</span>';
+          borderClass = 'border-emerald-500/25';
+        } else if (model.ramReq <= safeBudget * 1.12) {
+          badge = '<span class="rounded-lg bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">🟡 Może działać wolno</span>';
+          borderClass = 'border-amber-500/25';
+        } else {
+          badge = '<span class="rounded-lg bg-rose-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-rose-400">🔴 Za duży (Ryzyko OOM)</span>';
+          borderClass = 'border-rose-500/25';
+        }
+
+        return `
+          <div class="flex flex-col justify-between gap-2 rounded-2xl border ${borderClass} bg-[#090D16] p-3.5 sm:flex-row sm:items-center">
+            <div>
+              <div class="font-mono text-xs sm:text-sm font-semibold text-white">${model.name}</div>
+              <div class="mt-1 flex flex-wrap gap-3 font-mono text-[11px] text-gray-400">
+                <span>Plik: ${model.size}</span>
+                <span>Szac. RAM (PSS): ~${model.ramReq} GB</span>
+                <span>Język: ${model.langs}</span>
+              </div>
+            </div>
+            <div class="shrink-0">${badge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Inicjalizacja po załadowaniu DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      selectScenario('negotiation');
+      updateDeviceSimulation();
+    });
+  </script>
+</body>
+</html>
